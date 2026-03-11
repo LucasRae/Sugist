@@ -1,0 +1,20 @@
+{{ form_start(form, {
+    'attr': {
+        'id': 'form-editar-evaluacion',
+        'action': path('editar_evaluacion', { 'id': evaluacion.id })
+    }
+}) }}
+
+    {{ form_row(form.descripcion) }}
+    {{ form_row(form.fecha) }}
+    {{ form_row(form.tipo) }}
+    {{ form_row(form.cuatrimestre) }}
+   <div class="form-group" id="wrapper_recuperatorio_editar" style="display:none;">
+    {{ form_label(form.recuperatorio) }}
+    {{ form_widget(form.recuperatorio, {'attr': {'disabled': 'disabled'}}) }}
+</div>
+
+
+    <button type="submit" class="btn btn-primary">Guardar</button>
+
+{{ form_end(form) }}

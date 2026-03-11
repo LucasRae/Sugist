@@ -1,0 +1,69 @@
+{{ form_start(form, {
+    'attr': {'id': 'form-crea-MiMesa'},
+    'action': path('crear_mesa_form')
+}) }}
+
+{% if asignaturaNombre is defined and asignaturaNombre %}
+    <div style="margin-bottom: 15px;">
+        <label><strong>Asignatura:</strong></label><br>
+        <input type="text" value="{{ asignaturaNombre }}" readonly
+               style="width: 100%; padding: 6px; background-color: #f5f5f5; border: 1px solid #ccc; border-radius: 5px;">
+    </div>
+{% endif %}
+
+{# Campo curso oculto si viene preseleccionado #}
+{% if curso_preseleccionado is defined and curso_preseleccionado %}
+    {{ form_widget(form.curso, {'attr': {'style': 'display:none;'}}) }}
+{% else %}
+    <div style="margin-bottom: 15px;">
+        {{ form_row(form.curso, {'label': 'Curso'}) }}
+    </div>
+{% endif %}
+
+{% if docentePresidente is defined and docentePresidente %}
+    <div style="margin-bottom: 15px;">
+        <label><strong>Presidente de Mesa (Docente del curso):</strong></label><br>
+        <input type="text" 
+               value="{{ docentePresidente.persona.apellido }}, {{ docentePresidente.persona.nombre }}" 
+               readonly
+               style="width: 100%; padding: 6px; background-color: #e9ecef; border: 1px solid #ccc; border-radius: 5px; font-weight: bold;">
+        {# Campo oculto para mantener el valor del presidente y que JS pueda usarlo #}
+        {{ form_widget(form.presidente, {'attr': {'style': 'display:none;', 'id': 'examenfinal_presidente'}}) }}
+    </div>
+{% else %}
+    <div style="margin-bottom: 15px;">
+        {{ form_row(form.presidente, {'attr': {'id': 'examenfinal_presidente'}, 'label': 'Presidente de Mesa'}) }}
+    </div>
+{% endif %}
+
+<div style="margin-bottom: 15px;">
+    {{ form_row(form.fecha, {'label': 'Fecha y hora'}) }}
+</div>
+
+<div style="margin-bottom: 15px;">
+    {{ form_row(form.vocal1, {'attr': {'id': 'examenfinal_vocal1'}, 'label': 'Primer Vocal'}) }}
+</div>
+
+<div style="margin-bottom: 15px;">
+    {{ form_row(form.vocal2, {'attr': {'id': 'examenfinal_vocal2'}, 'label': 'Segundo Vocal'}) }}
+</div>
+
+<div style="margin-bottom: 15px;">
+    {{ form_row(form.modalidadMesa, {'label': 'Modalidad de Mesa'}) }}
+</div>
+
+<div style="margin-bottom: 15px;">
+    {{ form_row(form.condicion, {'label': 'Condición'}) }}
+</div>
+
+<div style="margin-bottom: 15px;">
+    {{ form_row(form.folio, {'label': 'Folio'}) }}
+</div>
+
+<div style="margin-bottom: 15px;">
+    {{ form_row(form.tomo, {'label': 'Tomo'}) }}
+</div>
+
+<button type="submit" class="button">Guardar</button>
+
+{{ form_end(form) }}

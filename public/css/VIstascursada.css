@@ -1,0 +1,282 @@
+.ciclo-lectivo-container {
+    background: linear-gradient(90deg, #4e73df, #1cc88a); /* degradado azul-verde */
+    padding: 15px 20px;
+    border-radius: 12px;
+    display: inline-block;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.ciclo-lectivo-container:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 12px rgba(0,0,0,0.25);
+}
+
+.ciclo-lectivo-container .form-control {
+    border-radius: 8px 0 0 8px;
+    border: none;
+}
+
+.ciclo-lectivo-container .btn-primary {
+    border-radius: 0 8px 8px 0;
+    background-color: #f6c23e; /* amarillo destacado */
+    border: none;
+    font-weight: bold;
+    transition: background-color 0.2s;
+}
+
+.ciclo-lectivo-container .btn-primary:hover {
+    background-color: #dda20a;
+}
+
+.ciclo-lectivo-container .input-group {
+    width: 250px;
+}
+
+
+
+
+/* ========================= */
+/* TABLA HOME                */
+/* ========================= */
+.tabla_home {
+    width: 80%;
+    margin: 20px auto;
+    border-collapse: collapse;
+    border-radius: 8px;
+    overflow: hidden;
+    font-family: Arial, sans-serif;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+}
+
+/* Encabezado Home */
+.tabla_home thead th {
+    background-color: #1e3a8a; /* Azul oscuro */
+    color: white;
+    font-weight: bold;
+    padding: 12px;
+    text-align: center;
+}
+
+/* Filas Home */
+.tabla_home tbody td {
+    background-color: #e0ebff; /* Azul clarito */
+    padding: 12px;
+    text-align: center;
+    font-size: 15px;
+    font-weight: 500;
+}
+
+/* Hover filas Home */
+.tabla_home .fila-clicable {
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+.tabla_home .fila-clicable:hover td {
+    background-color: #bfdbfe; /* Hover más oscuro */
+}
+
+/* ========================= */
+/* TITULO TECNICATURA         */
+/* ========================= */
+.titulo-tecnicatura {
+    text-align: center; /* centra el título */
+    font-size: 28px;
+    font-weight: 700;
+    color: black; /* azul destacable */
+    margin-bottom: 15px;
+    text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.1); /* ligero sombreado */
+}
+
+/* ========================= */
+/* MENÚ DE ACCIONES Y FILTROS */
+/* ========================= */
+.menu-acciones-filtros {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin: 20px 0; /* margenes arriba y abajo */
+    padding: 15px 20px; /* más espacio interno */
+    background-color: white; /* fondo más destacado */
+    border-radius: 10px;
+    border: 1px solid black; /* borde sutil */
+    box-shadow: 0 4px 15px rgba(0, 123, 255, 0.2); /* sombra más pronunciada */
+}
+
+.menu-acciones-filtros .btn {
+    margin-right: 10px;
+    transition: all 0.2s ease;
+}
+
+.menu-acciones-filtros .btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 3px 8px rgba(0, 123, 255, 0.3);
+}
+
+.filtros {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    flex-grow: 1;
+}
+
+.filtros label {
+    font-weight: bold;
+    margin-right: 5px;
+}
+
+.filtros input,
+.filtros select {
+    padding: 6px 10px;
+    border: 1px solid #80c0ff; /* borde más visible */
+    border-radius: 6px;
+    min-width: 130px;
+    background-color: #ffffff;
+}
+
+/* ========================= */
+/* TABLA COMISIONES          */
+/* ========================= */
+.tabla_comision {
+    width: 80%;
+    margin: 20px auto;
+    border-collapse: collapse;
+    border-radius: 8px;
+    overflow: hidden;
+    font-family: Arial, sans-serif;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+}
+
+/* Encabezado Comisiones */
+.tabla_comision thead th {
+    background-color: #1e3a8a; /* Azul oscuro */
+    color: white;
+    font-weight: bold;
+    padding: 12px;
+    text-align: center;
+}
+
+/* Filas Comisiones */
+.tabla_comision tbody td {
+    background-color: #e0ebff; /* Azul clarito */
+    padding: 12px;
+    text-align: center;
+    font-size: 15px;
+    font-weight: 500;
+}
+
+/* Hover filas Comisiones */
+.tabla_comision .fila-clicable {
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+.tabla_comision .fila-clicable:hover td {
+    background-color: #bfdbfe; /* Hover más oscuro */
+}
+
+/* ========================= */
+/* SUBTITULO COMISIONES       */
+/* ========================= */
+h3 {
+    margin-top: 25px;
+    margin-bottom: 10px;
+    text-align: left;
+    font-size: 22px;
+    color: #0a3a82;
+    border-left: 5px solid #0d6efd;
+    padding-left: 10px;
+}
+
+
+
+.bloque-anio {
+  background: #f9f9f9;
+  border-radius: 12px;
+  padding: 1.5rem;
+  margin-bottom: 2rem;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+}
+
+.bloque-anio h3 {
+  color: #004080;
+  margin-bottom: 1rem;
+  border-bottom: 2px solid #cce0ff;
+  padding-bottom: 0.4rem;
+}
+
+.lista-asignaturas {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.asignatura-card {
+  background: white;
+  border-radius: 10px;
+  padding: 1rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+}
+
+.asignatura-nombre {
+  font-size: 1rem;
+  color: #333;
+}
+
+.asignatura-botones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: flex-end;
+}
+
+.btn-primary {
+  background-color: #007bff;
+  color: white;
+  border: none;
+  padding: 0.45rem 0.9rem;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+  font-size: 0.9rem;
+}
+
+.btn-primary:hover {
+  background-color: #0056b3;
+}
+
+.sin-asignaturas {
+  text-align: center;
+  padding: 1rem;
+  background: #fff8e1;
+  border-radius: 8px;
+  color: #666;
+}
+.asignatura-detalle {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.asignatura-nombre {
+  font-weight: 600;
+  color: #002d60;
+  margin-bottom: 0.2rem;
+}
+
+.asignatura-info {
+  font-size: 0.85rem;
+  color: #666;
+  display: flex;
+  gap: 1.2rem;
+}
+
+.asignatura-info span {
+  background: #eef3fb;
+  padding: 0.2rem 0.5rem;
+  border-radius: 4px;
+}

@@ -1,0 +1,19 @@
+{% extends 'base.html.twig' %}
+
+{% block title %} Crear Nueva Persona {% endblock %}
+
+{% block stylesheets %}
+  {{ parent() }}
+  <link rel="stylesheet" href="{{ asset('css/recursos_humanos.css') }}">
+{% endblock %}
+
+{% block body %}
+ 
+    <div id="body-vistas">
+        <div id="menuRecursosHumanos"> 
+        <h1 id="dynamicTitle">Creando Nueva Persona</h1>
+
+    {{ include('persona/_form.html.twig') }}
+
+    <a href="{{ path('app_persona_index') }}">Regresar</a>
+{% endblock %}

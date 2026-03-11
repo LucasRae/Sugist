@@ -1,0 +1,44 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Índice de Docentes{% endblock %}
+
+{% block stylesheets %}
+  {{ parent() }}
+  <link rel="stylesheet" href="{{ asset('css/recursos_humanos.css') }}">
+{% endblock %}
+
+{% block body %}
+    <div id="body-vistas">
+    <div id="menuRecursosHumanos"> 
+    <h1 id="dynamicTitle">Listado de Docentes</h1>
+    <div> <a href="{{ path('app_docente_new') }}" class="button"> Crear Nuevo Docente </a> </div>
+
+        <table class="tabla_home" id="tablaTecnicaturas" border="1">
+        <thead>
+            <tr>
+                <th>Nombre</th>
+                <th>Apellido</th>
+                <th>Foja</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for docente in docentes %}
+            <tr>
+                <td>  {{ docente.persona.nombre}}    </td>
+                <td>  {{ docente.persona.apellido}}  </td>
+                <td>  {{ docente.foja}}</td>
+                <td>
+                    <a href="{{ path('app_docente_show', {'id': docente.id}) }}" class="button">Mostrar</a>
+                    <a href="{{ path('app_docente_edit', {'id': docente.id}) }}" class="button">Editar</a>
+                </td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="3">No se encontraron registros</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+{% endblock %}

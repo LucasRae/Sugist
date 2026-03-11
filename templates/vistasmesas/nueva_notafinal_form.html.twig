@@ -1,0 +1,37 @@
+{{ form_start(form, {
+    'attr': {'id': 'form-crea-MiNotaFinal'},
+    'action': path('nueva_notafinal_form', {'id': examenAlumno.id})
+}) }}
+
+    {{ form_row(form.nota, {'label': 'Nota'}) }}
+    {{ form_row(form.condicion, {'label': 'Condición'}) }}
+    <button type="submit" class="btn btn-success">Guardar Nota Final</button>
+
+{{ form_end(form) }}
+
+<script>
+    // 👉 Submit vía fetch (AJAX)
+    document.getElementById('form-crea-MiNotaFinal').addEventListener('submit', function(e) {
+        e.preventDefault();
+        let form = e.target;
+
+        fetch(form.action, {
+            method: 'POST',
+            body: new FormData(form)
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Si estás en un modal Bootstrap
+                const modal = bootstrap.Modal.getInstance(document.getElementById('MesaModal'));
+                if (modal) {
+                    modal.hide();
+                }
+                window.location.reload(); // Recarga la página para ver los cambios
+            } else {
+                console.error('Error al guardar la nota:', data.errors);
+            }
+        })
+        .catch(err => console.error('Error al enviar el formulario:', err));
+    });
+</script>

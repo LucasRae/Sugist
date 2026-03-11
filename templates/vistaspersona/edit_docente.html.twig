@@ -1,0 +1,6 @@
+{{ form_start(form, {'attr': {'id': 'form-edita-docente', 'action': path('editar_docente', {'id': docente.id})}}) }}
+    {{ form_row(form.nombre, {'label': 'Nombre'} ) }}
+    {{ form_row(form.apellido, {'label': 'Apellido'}) }}
+    {{ form_row(form.foja, {'label': 'Foja'}) }}
+    <button type="submit" class="button">Guardar</button>
+{{ form_end(form) }}

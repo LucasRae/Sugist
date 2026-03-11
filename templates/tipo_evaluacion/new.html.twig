@@ -1,0 +1,11 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}New TipoEvaluacion{% endblock %}
+
+{% block body %}
+    <h1>Create new TipoEvaluacion</h1>
+
+    {{ include('tipo_evaluacion/_form.html.twig') }}
+
+    <a href="{{ path('app_tipo_evaluacion_index') }}">back to list</a>
+{% endblock %}

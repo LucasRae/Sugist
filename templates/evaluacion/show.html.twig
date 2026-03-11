@@ -1,0 +1,30 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Evaluacion{% endblock %}
+
+{% block body %}
+    <h1>Evaluacion</h1>
+
+    <table class="table">
+        <tbody>
+            <tr>
+                <th>Id</th>
+                <td>{{ evaluacion.id }}</td>
+            </tr>
+            <tr>
+                <th>Descripcion</th>
+                <td>{{ evaluacion.descripcion }}</td>
+            </tr>
+            <tr>
+                <th>Fecha</th>
+                <td>{{ evaluacion.fecha ? evaluacion.fecha|date('Y-m-d H:i:s') : '' }}</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <a href="{{ path('app_evaluacion_index') }}">back to list</a>
+
+    <a href="{{ path('app_evaluacion_edit', {'id': evaluacion.id}) }}">edit</a>
+
+    {{ include('evaluacion/_delete_form.html.twig') }}
+{% endblock %}

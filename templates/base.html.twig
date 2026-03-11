@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title>Instituto Local</title>
+		{% block stylesheets %}
+			<link rel="stylesheet" href="{{asset('css/all.css')}}">
+			<link rel="stylesheet" href="{{asset('css/oter.css')}}">
+			<link rel="stylesheet" href="{{asset('css/container.css')}}">
+			<link rel="stylesheet" href="{{asset('css/styles.css')}}">
+			<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+
+			
+				
+		{% endblock %}
+	</head>
+
+	<style>
+			/* sidebar fijo y scrollable */
+			#accordionSidebar {
+			position: fixed;
+			top: 0;
+			left: 0;
+			width: 220px;
+			height: 100vh;
+			overflow-y: auto;
+			overflow-x: hidden;
+			-webkit-overflow-scrolling: touch;
+			overscroll-behavior: contain;
+			z-index: 1030;
+			}
+
+			/* el wrapper general, para que el contenido no quede debajo del sidebar */
+
+			/* Estado normal: sidebar expandida */
+			#wrapper {
+			margin-left: 220px;
+			transition: margin-left 0.3s ease;
+			}
+
+			.sidebar.toggled {
+				width: 120px !important;
+			}
+
+			/* Estado contraído: sidebar reducida */
+			body.sidebar-toggled #wrapper {
+			margin-left: 120px;
+			}
+
+			/* scroll interno solo para la parte colapsable de Carreras */
+			#collapseTwo .collapse-inner {
+			max-height: 250px;   
+			overflow-y: auto;
+			overflow-x: hidden;
+			-webkit-overflow-scrolling: touch;
+			}
+
+			/* Modo expandido: ícono + texto */
+			.sidebar .sidebar-icon,
+			.sidebar .sidebar-text {
+			display: inline-block;
+			}
+
+			/* Modo contraído: ocultar solo el texto */
+			.sidebar.toggled .sidebar-text {
+			display: none !important;
+			}
+
+			/* Opcional: ajustar padding/margin cuando está contraído */
+			.sidebar.toggled .nav-link {
+			padding: 0.75rem 1rem;
+			text-align: center;
+			}
+
+			/* Tamaño normal del ícono cuando la sidebar está expandida */
+			.sidebar .sidebar-icon {
+			font-size: 10px !important;
+			margin-right: 0.5rem;
+			display: inline-block;
+			text-align: center;
+			width: 1.25rem;
+			}
+
+			/* Cuando la sidebar está contraída (.toggled) */
+			.sidebar.toggled .sidebar-icon {
+			font-size: 24px !important; 
+			width: 100% !important;
+			display: inline-block !important;
+			text-align: center !important;
+			line-height: 1.8 !important;
+			}
+
+	</style>
+
+			<body
+					id="page-top">
+						<!--Page Wrapper 
+			Debug de roles
+					{% for rol in app.user.roles %}
+				<p >Rol: {{ rol }}</p> 
+			{% endfor %}
+			-->	
+					
+					<div id="wrapper">
+
+						<!-- Sidebar -->
+						<ul
+							class="navbar-nav bg-gradient-primary sidebar sidebar-dark accordion" id="accordionSidebar" >
+
+							<!-- Sidebar - Brand -->
+							<a class="sidebar-brand d-flex align-items-center justify-content-center" href="{{ path('app_home')}}">
+								<div class="sidebar-brand-icon rotate-n-15">
+								<img src="{{ asset('img/ISFT-12.jpg') }}" alt="Logo" width="60" class="logo-circular">
+								</div>
+								<div class="sidebar-brand-text mx-3">Instituto Local
+								</div>
+							</a>
+
+							<!-- Divider -->
+							<hr
+							class="sidebar-divider my-0">
+
+						
+							<!-- Divider -->
+							<hr
+							class="sidebar-divider">
+
+							<!-- Heading -->
+							<div class="sidebar-heading">
+								Menú
+							</div>
+
+
+							{% set mostrados = [] %}
+
+								{# PREINSCRIPTOS #}
+								{% if is_granted('ROLE_SUPER_ADMIN') or is_granted('ROLE_ADMIN') %}
+									{% if 'preinscriptos' not in mostrados %}
+										{% set mostrados = mostrados|merge(['preinscriptos']) %}
+										<li class="nav-item">
+											<a class="nav-link" href="{{ path('app_vistaspreinscriptos') }}">
+												<span class="sidebar-icon">📝</span>
+												<span class="sidebar-text">Preinscriptos</span>
+											</a>
+										</li>
+									{% endif %}
+								{% endif %}
+
+								{# ESTUDIANTES #}
+								{% if is_granted('ROLE_SUPER_ADMIN') or is_granted('ROLE_ADMIN') or is_granted('ROLE_ESTUDIANTE') %}
+									{% if 'estudiantes' not in mostrados %}
+										{% set mostrados = mostrados|merge(['estudiantes']) %}
+										<li class="nav-item">
+											<a class="nav-link" href="{{ path('app_vistasestudiante') }}">
+												<span class="sidebar-icon">🎓</span>
+												<span class="sidebar-text">Estudiantes</span>
+											</a>
+										</li>
+									{% endif %}
+								{% endif %}
+
+								{# CURSOS Y CURSADAS #}
+								{% if is_granted('ROLE_SUPER_ADMIN') or is_granted('ROLE_ADMIN') %}
+									{% if 'cursos' not in mostrados %}
+										{% set mostrados = mostrados|merge(['cursos']) %}
+										<li class="nav-item">
+											<a class="nav-link" href="#" onclick="clearSessionCursos(); return false;">
+												<span class="sidebar-icon">👥</span>
+												<span class="sidebar-text"> Comisiones, Cursos y Cursadas</span>
+											</a>
+										</li>
+									{% endif %}
+								{% endif %}
+
+								{# FINALES #}
+								{% if is_granted('ROLE_SUPER_ADMIN') or is_granted('ROLE_ADMIN') %}
+									{% if 'finales' not in mostrados %}
+										{% set mostrados = mostrados|merge(['finales']) %}
+										<li class="nav-item">
+											<a class="nav-link" href="{{ path('app_vistasmesas') }}">
+												<span class="sidebar-icon">📚</span>
+												<span class="sidebar-text">Finales</span>
+											</a>
+										</li>
+									{% endif %}
+								{% endif %}
+
+								{# DOCENTES #}
+								{% if is_granted('ROLE_SUPER_ADMIN') or is_granted('ROLE_DOCENTE') %}
+									{% if 'docentes' not in mostrados %}
+										{% set mostrados = mostrados|merge(['docentes']) %}
+										<li class="nav-item">
+											<a class="nav-link" href="#" onclick="clearSessionDocentes(); return false;">
+												<span class="sidebar-icon">👨‍🏫</span>
+												<span class="sidebar-text">Docentes</span>								
+											</a>
+										</li>
+									{% endif %}
+								{% endif %}
+
+								{# RRHH (solo SUPER_ADMIN) #}
+								{% if is_granted('ROLE_SUPER_ADMIN') %}
+									{% if 'rrhh' not in mostrados %}
+										{% set mostrados = mostrados|merge(['rrhh']) %}
+										<li class="nav-item">
+											<a class="nav-link" href="#" onclick="clearSessionPersonas(); return false;">
+												<span class="sidebar-icon">💼</span>
+												<span class="sidebar-text">Recursos Humanos</span>
+											</a>
+										</li>
+									{% endif %}
+
+									{% if 'tecnicaturas' not in mostrados %}
+										{% set mostrados = mostrados|merge(['tecnicaturas']) %}
+										<li class="nav-item">
+											<a class="nav-link" href="#" onclick="clearSessionTecnicaturas(); return false;">
+												<span class="sidebar-icon">📐</span>
+												<span class="sidebar-text">Tecnicaturas y Asignaturas</span>
+											</a>
+										</li>
+									{% endif %}
+
+									{% if 'usuarios' not in mostrados %}
+										{% set mostrados = mostrados|merge(['usuarios']) %}
+										<li class="nav-item">
+											<a class="nav-link" href="{{ path('app_user_index') }}">
+												<span class="sidebar-icon">👤</span>
+												<span class="sidebar-text">Usuarios</span>
+											</a>
+										</li>
+									{% endif %}
+								{% endif %}
+
+
+
+
+					
+							<!-- Nav Item - Charts -->
+							{% if is_granted ('ROLE_SUPER_ADMIN')  %}
+							<!-- Nav Item - Pages Collapse Menu -->
+							<li class="nav-item">
+								<a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseTwo" aria-expanded="true" aria-controls="collapseTwo">
+									<span class="sidebar-icon">🏛️</span>
+									<span class="sidebar-text">Carreras</span>
+								</a>
+								<div id="collapseTwo" class="collapse" aria-labelledby="headingTwo" data-parent="#accordionSidebar">
+									<div class="bg-white py-2 collapse-inner rounded">
+										<h6 class="collapse-header">Datos de carreras</h6>
+										<a class="collapse-item" href="{{ path('app_carreras_index')}}">Estudiante Por Carrera</a>
+										<a class="collapse-item" href="{{ path('app_tecnicatura_index')}}">Tecnicatura</a>
+										<a class="collapse-item" href="{{ path('app_asignatura_index')}}">Asignatura</a>
+										<a class="collapse-item" href="{{ path('app_carreras_index')}}">Carrera</a>
+										<a class="collapse-item" href="{{ path('app_comision_index')}}">Comisiones</a>
+										<a class="collapse-item" href="{{ path('app_correlativa_index')}}">Correlativas</a>
+										<a class="collapse-item" href="{{ path('app_cursada_index')}}">Cursadas</a>
+										<a class="collapse-item" href="{{ path('app_curso_index')}}">Curso</a>
+										<a class="collapse-item" href="{{ path('app_evaluacion_index')}}">Evaluación</a>
+										<a class="collapse-item" href="{{ path('app_examen_alumno_index')}}">Examen Alumno</a>
+										<a class="collapse-item" href="{{ path('app_examen_final_index')}}">Examen Final</a>
+										<a class="collapse-item" href="{{ path('app_habilitante_index')}}">Habilitante</a>
+										<a class="collapse-item" href="{{ path('app_examen_alumno_new')}}">Ingreso de Examen Alumno</a>
+										<a class="collapse-item" href="{{ path('app_nota_index')}}">Nota Anual de Alumno</a>
+										<a class="collapse-item" href="{{ path('app_cursada_docente_index')}}">Cursadas Por Docentes</a>
+										<a class="collapse-item" href="{{ path('app_revista_index')}}">Revista</a>
+										<a class="collapse-item" href="{{ path('app_titulo_index')}}">Título</a>
+										<a class="collapse-item" href="{{ path('app_horario_index')}}">Horarios</a>
+
+									</div>
+								</div>
+							</li>
+							{% endif %}
+							
+							<!-- Nav Item - Pages Collapse Menu -->
+							{% if is_granted ('ROLE_SUPER_ADMIN')  %}
+							<li class="nav-item">
+								<a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseTree" aria-expanded="true" aria-controls="collapseTree">
+									<span class="sidebar-icon">👪</span>
+									<span class="sidebar-text">Personas</span>
+								</a>
+								<div id="collapseTree" class="collapse" aria-labelledby="headingTree" data-parent="#accordionSidebar">
+									<div class="bg-white py-2 collapse-inner rounded">
+										<h6 class="collapse-header">Datos de Personas</h6>
+										<a class="collapse-item" href="{{ path('app_alumno_index')}}">Estudiantes</a>
+										<a class="collapse-item" href="{{ path('app_docente_index')}}">Docentes</a>
+										<a class="collapse-item" href="{{ path('app_persona_index')}}">Personas</a>
+										<a class="collapse-item" href="{{ path('app_rol_index')}}">Rol</a>
+									
+									</div>
+								</div>
+							</li>
+							{% endif %}
+
+
+							<!-- Nav Item - Pages Collapse Menu -->
+							{% if is_granted ('ROLE_SUPER_ADMIN')  %}
+							<li class="nav-item">
+								<a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapsePages" aria-expanded="true" aria-controls="collapsePages">
+									<span class="sidebar-icon">⚙️</span>						
+									<span class="sidebar-text">Configuración</span>
+								</a>
+								<div id="collapsePages" class="collapse" aria-labelledby="headingPages" data-parent="#accordionSidebar">
+									<div class="bg-white py-2 collapse-inner rounded">
+										<h6 class="collapse-header">Datos Institucionales</h6>
+										<a class="collapse-item" href="{{ path('app_instituto_index')}}">Instituto</a>
+										<a class="collapse-item" href="{{ path('app_telefono_index')}}">Teléfono</a>
+										<a class="collapse-item" href="{{ path('app_localidad_index') }}">Localidad</a>
+										<a class="collapse-item" href="{{ path('app_region_index')}}">Región</a>
+										<a class="collapse-item" href="{{ path('app_provincia_index') }}">Provincia</a>
+										<a class="collapse-item" href="{{ path('app_pais_index')}}">Nacionalidad</a>
+										<a class="collapse-item" href="{{ path('app_turno_index') }}">Turnos</a>
+										<a class="collapse-item" href="{{ path('app_modalidad_index') }}">Modalidad</a>					
+									</div>
+								</div>
+								
+							</li>
+							{% endif %}
+
+							<!-- Divider -->
+							<hr class="sidebar-divider d-none d-md-block">
+
+							<!-- Sidebar Toggler (Sidebar) -->
+							
+							<div class="text-center d-none d-md-inline">
+								<button class="rounded-circle border-0" id="sidebarToggle"></button>
+							</div>
+
+
+						</ul>
+						<!-- End of Sidebar -->
+
+						<!-- Content Wrapper -->
+						<div
+							id="content-wrapper" class="d-flex flex-column">
+
+							<!-- Main Content -->
+							<div
+								id="content">
+
+								<!-- Topbar -->
+								<nav
+									class="navbar navbar-expand navbar-light bg-white topbar mb-4 static-top shadow">
+
+									<!-- Sidebar Toggle (Topbar) -->
+									<button id="sidebarToggleTop" class="btn btn-link d-md-none rounded-circle mr-3">
+										<i class="fa fa-bars"></i>
+									</button>
+							<div class="super" style="position: absolute; left: 25%; top: 44%; transform: translateY(-50%); display: flex; align-items: center;">
+							</div>
+						
+
+
+
+
+
+
+									<!-- Topbar Navbar -->
+									<ul class="navbar-nav ml-auto" id="topbarToggle">
+
+										<!-- Nav Item - Search Dropdown (Visible Only XS) -->
+										<li class="nav-item dropdown no-arrow d-sm-none">
+											<a class="nav-link dropdown-toggle" href="#" id="searchDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+												<i class="fas fa-search fa-fw"></i>
+											</a>
+											<!-- Dropdown - Messages -->
+											<div class="dropdown-menu dropdown-menu-right p-3 shadow animated--grow-in" aria-labelledby="searchDropdown">
+												<form class="form-inline mr-auto w-100 navbar-search">
+													<div class="input-group">
+														<input type="text" class="form-control bg-light border-0 small" placeholder="Search for..." aria-label="Search" aria-describedby="basic-addon2">
+														<div class="input-group-append">
+															<button class="btn btn-primary" type="button">
+																<i class="fas fa-search fa-sm"></i>
+															</button>
+														</div>
+													</div>
+												</form>
+											</div>
+										</li>
+
+
+
+										<div class="topbar-divider d-none d-sm-block"></div>
+
+										<!-- Nav Item - User Information -->
+										<li class="nav-item dropdown no-arrow">
+											{#<a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+												<span class="mr-2 d-none d-lg-inline text-gray-600 small">{{ app.user.nombre }}</span>
+												<img class="img-profile rounded-circle" src={{asset("img/undraw_profile.svg")}}>
+											</a>#}
+
+									<a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+				<span class="mr-2 d-none d-lg-inline text-gray-600 small">
+					{% if app.user and app.user.persona and is_granted('ROLE_USER') %}
+						{{ app.user.persona.nombre }}
+					{% else %}
+						Invitado
+					{% endif %}
+				</span>
+				<img class="img-profile rounded-circle" src="{{ asset('img/undraw_profile.svg') }}">
+			</a>
+
+
+
+								<!-- Dropdown - User Information -->
+								<div class="dropdown-menu dropdown-menu-right shadow animated--grow-in" aria-labelledby="userDropdown" >
+									<a class="dropdown-item" href="#">
+										<i class="fas fa-user fa-sm fa-fw mr-2 text-gray-400"></i>
+										Profile
+									</a>
+									<a class="dropdown-item" href="#">
+										<i class="fas fa-cogs fa-sm fa-fw mr-2 text-gray-400"></i>
+										Configuracion
+									</a>
+									<a class="dropdown-item" href="#">
+										<i class="fas fa-list fa-sm fa-fw mr-2 text-gray-400"></i>
+										Activity Log
+									</a>
+									<div class="dropdown-divider" style="display: flex; justify-content: center !important; align-items: center;"></div>
+                                        <p style="display: flex !important ; justify-content: center !important; align-items: center !important;">
+									    <a class="buttonn" style="margin: 0 auto !important; text-align: center !important; display: block;" href="{{ path('app_logout')}}">Salir</a>
+										</p>
+									 </div>
+							</li>
+
+						</ul>
+
+					</nav>
+					<!-- End of Topbar -->				
+					<!-- Begin Page Content -->
+					<div class="container_X"> {% block body %}   {% endblock %}
+						</div> 											 
+						</div>		
+						
+						
+	
+					<!-- End of Content Wrapper -->
+			</div>	
+				<!-- End of Page Wrapper -->
+				<!-- Scroll to Top Button-->
+				<a class="scroll-to-top rounded" href="#page-top">
+					<i class="fas fa-angle-up"></i>
+				</a>
+
+
+				{% block javascripts %}
+					<script>
+						function clearSessionTecnicaturas() {  //Al abrir la vista personalizada de TECNICATURAS limpia la sesiones anteriores. 
+							// URL a la que redirigir
+							var url = '{{ path('app_vistas') }}';
+							// Redirigir dos veces
+							window.location.href = url;
+							setTimeout(function() {
+								window.location.href = url;
+							}, 200);
+						}
+
+						function clearSessionCursos() {  
+							var url1 = '{{ path('app_vistascursada') }}';
+							// Redirigir dos veces
+							window.location.href = url1;
+							setTimeout(function() {
+								window.location.href = url1;
+							}, 200);
+						}
+
+						function clearSessionPersonas() {  
+							var url1 = '{{ path('app_vistaspersona') }}';
+							// Redirigir dos veces
+							window.location.href = url1;
+							setTimeout(function() {
+								window.location.href = url1;
+							}, 200);
+						}
+
+						function clearSessionDocentes() {  
+							var url1 = '{{ path('app_vistasdocente') }}';
+							// Redirigir dos veces
+							window.location.href = url1;
+							setTimeout(function() {
+								window.location.href = url1;
+							}, 200);
+						}
+						function clearSessionEstudiantes() {  
+							var url1 = '{{ path('app_vistasestudiante') }}';
+							// Redirigir dos veces
+							window.location.href = url1;
+							setTimeout(function() {
+								window.location.href = url1;
+							}, 200);
+						}
+
+						document.addEventListener("DOMContentLoaded", function() {
+							// 1. Toggle del sidebar (principal)
+							const sidebarToggle = document.getElementById('sidebarToggle');
+							const sidebar = document.getElementById('accordionSidebar');
+							if (sidebarToggle && sidebar) {
+							sidebarToggle.addEventListener('click', function(e) {
+								e.preventDefault();
+								document.body.classList.toggle('sidebar-toggled');
+								sidebar.classList.toggle('toggled');
+							});
+							}
+
+							// 2. Scroll personalizado del sidebar
+							const sb = document.getElementById('accordionSidebar');
+							if (sb) {
+							sb.addEventListener('wheel', function(e) {
+								e.preventDefault();
+								this.scrollTop += e.deltaY;
+							}, { passive: false });
+							}
+
+							// 3. Toggle desde topbar (móvil)
+							const sidebarToggleTop = document.getElementById('sidebarToggleTop');
+							if (sidebarToggleTop && sidebar) {
+							sidebarToggleTop.addEventListener('click', function(e) {
+								e.preventDefault();
+								sidebar.classList.toggle('toggled');
+								document.getElementById('content-wrapper')?.classList.toggle('toggled');
+							});
+							}
+
+							// 4. Menús colapsables (si usás lógica personalizada)
+							const navLinks = document.querySelectorAll('.nav-link[data-toggle="collapse"]');
+							navLinks.forEach(function(navLink) {
+							navLink.addEventListener('click', function(event) {
+								event.preventDefault();
+								const targetId = navLink.getAttribute('data-target');
+								const targetCollapse = document.querySelector(targetId);
+								if (targetCollapse) {
+								targetCollapse.classList.toggle('show');
+								}
+							});
+							});
+
+							// 5. Dropdown de usuario
+							const userDropdown = document.getElementById('userDropdown');
+							if (userDropdown) {
+							userDropdown.addEventListener('click', function(event) {
+								event.preventDefault();
+								const dropdownMenu = this.nextElementSibling;
+								if (dropdownMenu) {
+								dropdownMenu.classList.toggle('show');
+								}
+							});
+							}
+						});
+						</script>
+
+				
+				{% endblock %}
+			</body>
+		</body>
+	</html>

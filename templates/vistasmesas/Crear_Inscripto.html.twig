@@ -1,0 +1,117 @@
+<h3>Inscribir alumnos en la mesa de {{ mesa.curso.asignatura.nombre }}</h3>
+
+{# Si tu form ya tiene todo, puedes quitar form_start/form_end y usar el form.action como action del form manual #}
+{{ form_start(form, {
+    'action': path('guardar_inscriptos', {'mesa_id': mesa.id}),
+    'attr': {'id': 'form-inscribir'}
+}) }}
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Inscribir</th>
+            <th>Alumno</th>
+            <th>DNI</th>
+            <th>Condición actual</th>
+            <th>Tomo</th>
+            <th>Folio</th>
+        </tr>
+    </thead>
+    <tbody>
+    {# Supongo que pasas a la plantilla una lista `posiblesInscriptos` con obj cursada.alumno #}
+    {% for cursada in cursadas %}
+            {# Buscar si existe un examenAlumno para esta cursada en la mesa actual #}
+            {% set exA = (mesa.examenAlumnos|default([]) | filter(ea => ea.cursada.id == cursada.id) | first) %}
+
+            <tr>
+                <td>
+                    <input type="checkbox" name="alumnos[]" value="{{ cursada.id }}" class="chk-inscripto"
+                        data-condicion="{{ exA ? exA.condicion : '' }}"
+                        data-tomo="{{ exA ? exA.tomo : '' }}"
+                        data-folio="{{ exA ? exA.folio : '' }}"
+                        data-otrocampo="{{ exA ? exA.otroCampo ?: '' : '' }}" />
+                </td>
+                <td>{{ cursada.alumno.persona.apellido }}, {{ cursada.alumno.persona.nombre }}</td>
+                <td>{{ cursada.alumno.persona.dniPasaporte }}</td>
+                <td>{{ exA ? exA.condicion : 'Sin condición' }}</td>
+                <td>{{ exA ? exA.tomo : '-' }}</td>
+                <td>{{ exA ? exA.folio : '-' }}</td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<div style="text-align:center; margin-top:15px;">
+    <button type="submit" class="btn btn-primary">Guardar</button>
+    <button type="button" class="btn btn-secondary" onclick="closeMesaModal()">Cancelar</button>
+</div>
+
+{{ form_end(form) }}
+
+<script>
+(function(){
+    const form = document.getElementById('form-inscribir');
+    if (!form) return;
+
+    // Clonar para evitar listeners dobles (como ya tenías)
+    const newForm = form.cloneNode(true);
+    form.parentNode.replaceChild(newForm, form);
+
+    newForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        const checked = Array.from(newForm.querySelectorAll('input.chk-inscripto:checked'));
+        if (checked.length === 0) {
+            alert('Debe seleccionar al menos un alumno');
+            return;
+        }
+
+        // Construir FormData pero añadiendo los datos de examenAlumno (excepto nota)
+        const fd = new FormData(newForm);
+
+        // Por seguridad: eliminar campos previos examenAlumnos[] si existieran
+        // (no siempre necesario, pero evita duplicados)
+        // No hay método directo para eliminar de FormData, así que no añadimos duplicados.
+
+        checked.forEach(chk => {
+            const cursadaId = chk.value;
+            // obtener data- atributos; adaptalos a los que uses en la entidad
+            const condicion = chk.dataset.condicion || '';
+            const tomo = chk.dataset.tomo || '';
+            const folio = chk.dataset.folio || '';
+            const otro = chk.dataset.otrocampo || '';
+
+            // Añadimos los valores bajo una estructura asociativa que el controller espera:
+            // examenAlumnos[<cursadaId>][campo] = valor
+            fd.append(`examenAlumnos[${cursadaId}][condicion]`, condicion);
+            fd.append(`examenAlumnos[${cursadaId}][tomo]`, tomo);
+            fd.append(`examenAlumnos[${cursadaId}][folio]`, folio);
+            fd.append(`examenAlumnos[${cursadaId}][otroCampo]`, otro);
+            // NOTA: NO añadimos nota (como pediste)
+        });
+
+        // Enviar vía fetch (AJAX), la misma URL y método del form (Symfony)
+        fetch(newForm.action, {
+            method: newForm.method || 'POST',
+            body: fd
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                alert(data.message || 'Alumnos inscriptos y datos guardados correctamente');
+                closeMesaModal();
+                location.reload();
+            } else if (data.errors) {
+                alert('Errores:\n' + data.errors.join('\n'));
+            } else if (data.message) {
+                alert('Atención: ' + data.message);
+            }
+        })
+        .catch(err => {
+            console.error('Error al procesar la inscripción:', err);
+            alert('Error al procesar la inscripción');
+        });
+
+    });
+})();
+</script>

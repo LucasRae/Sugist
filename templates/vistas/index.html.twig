@@ -1,0 +1,612 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Vistas!{% endblock %}
+{% block stylesheets %}
+{{ parent() }}
+    <link rel="stylesheet" href="{{ asset('css/Vistascursada.css') }}">
+    {% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    {# Script de filtros y muestra de tecnicatura seleccionada #}
+    <script>
+        function filterTableTecnicatura() {
+            let searchNombre = document.getElementById("searchNombre").value.toLowerCase();
+            let searchReso = document.getElementById("searchResolucion").value.toLowerCase();
+            let table = document.getElementById("tablaTecnicaturas"); // Obtener la tabla de tecnicaturas
+            let rows = table.getElementsByTagName("tr");       
+            for (let i = 1; i < rows.length; i++) {
+                let cells = rows[i].getElementsByTagName("td");
+                let nombre = cells[0].textContent.toLowerCase();
+                let resolucion = cells[3].textContent.toLowerCase();
+                if (nombre.includes(searchNombre) && resolucion.includes(searchReso)) {
+                    rows[i].style.display = ""; 
+                } else {
+                    rows[i].style.display = "none"; 
+                }
+            }
+        }
+
+       function showAsignaturas(tecnicaturaId) {
+    // 🔹 Ocultar el contenedor principal
+    let contenedorPrincipal = document.getElementById('contenedor-tecnicaturas');
+    if (contenedorPrincipal) {
+        contenedorPrincipal.style.display = 'none';
+    }
+
+    // 🔹 Mostrar el contenedor de la tecnicatura seleccionada
+    let contenedorAsignaturas = document.getElementById(`contenedor-comisiones-${tecnicaturaId}`);
+    if (contenedorAsignaturas) {
+        contenedorAsignaturas.style.display = '';
+    }
+
+    // 🔹 Mostrar la tabla de asignaturas correspondiente
+    let asignaturasTable = document.getElementById(`tablaAsignaturas_${tecnicaturaId}`);
+    if (asignaturasTable) {
+        asignaturasTable.style.display = '';
+    }
+
+    // 🔹 Ocultar filtros de tecnicaturas
+    let search = document.getElementById('searchs');
+    if (search) {
+        search.style.display = 'none';
+    }
+
+    // 🔹 Crear botón de volver (si no existe)
+    if (!document.getElementById('dynamicBackButton')) {
+        let backButton = document.createElement('button');
+        backButton.textContent = 'Regresar';
+        backButton.id = 'dynamicBackButton';
+        backButton.style = `
+            background-color: rgb(61, 85, 235);
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 20px auto;
+            display: block;
+        `;
+        backButton.onclick = function() {
+            hideAsignaturas(tecnicaturaId);
+        };
+        document.getElementById('body-vistas').appendChild(backButton);
+    }
+}
+
+function hideAsignaturas(tecnicaturaId) {
+    // 🔹 Ocultar el contenedor de asignaturas
+    let contenedorAsignaturas = document.getElementById(`contenedor-comisiones-${tecnicaturaId}`);
+    if (contenedorAsignaturas) {
+        contenedorAsignaturas.style.display = 'none';
+    }
+
+    // 🔹 Mostrar el contenedor principal
+    let contenedorPrincipal = document.getElementById('contenedor-tecnicaturas');
+    if (contenedorPrincipal) {
+        contenedorPrincipal.style.display = '';
+    }
+
+    // 🔹 Mostrar los filtros
+    let search = document.getElementById('searchs');
+    if (search) {
+        search.style.display = '';
+    }
+
+    // 🔹 Eliminar botón de volver
+    let backButton = document.getElementById('dynamicBackButton');
+    if (backButton) {
+        backButton.remove();
+    }
+}
+
+
+
+function showTecnicaturas() {
+    // Ocultar todos los contenedores de asignaturas
+    const asignaturasDivs = document.querySelectorAll('[id^="contenedor-comisiones-"]');
+    asignaturasDivs.forEach(div => div.style.display = 'none');
+
+    // Mostrar el contenedor principal de tecnicaturas
+    const contenedorTecnicaturas = document.getElementById('contenedor-tecnicaturas');
+    if (contenedorTecnicaturas) {
+        contenedorTecnicaturas.style.display = '';
+    }
+
+    // Mostrar nuevamente el filtro de búsqueda
+    const search = document.getElementById('searchs');
+    if (search) {
+        search.style.display = '';
+    }
+
+    // Eliminar botón dinámico de volver si existe
+    const backButton = document.getElementById('dynamicBackButton');
+    if (backButton) {
+        backButton.remove();
+    }
+}
+
+    </script>
+
+    {#Seccion de modales edit create  #}
+    <script>
+        function openEditModal(asignaturaId, tecnicaturaId, anios) {
+            // Generar la URL con los IDs correctos
+            const url = "{{ path('editar_asignatura', { 'id': '__asignaturaId__', 'tecnicatura_id': '__tecnicaturaId__' }) }}"
+                .replace('__asignaturaId__', asignaturaId)
+                .replace('__tecnicaturaId__', tecnicaturaId);
+            // Realizar la solicitud fetch
+            fetch(url)
+                .then(response => response.text())
+                .then(html => {
+                    document.getElementById('modalContent').innerHTML = html;
+                    document.getElementById('editModal').style.display = 'block';
+                    hideFields('modalContent', tecnicaturaId, anios);
+                })
+                .catch(error => console.error('Error al cargar el formulario de edición:', error));
+        }
+
+        // Función para cerrar el modal
+        function closeEditModal() {
+            document.getElementById('editModal').style.display = 'none';
+            document.getElementById('modalContent').innerHTML = '';
+        }
+
+        function openCreateModal(tecnicaturaId, anio) {
+            // Generar la URL con los IDs correctos
+            const url = "{{ path('crear_asignatura', { 'tecnicatura_id': '__tecnicaturaId__' }) }}"
+                .replace('__tecnicaturaId__', tecnicaturaId);
+
+            // Realizar la solicitud fetch
+            fetch(url)
+                .then(response => response.text())
+                .then(html => {
+                    document.getElementById('modalBody').innerHTML = html;
+                    document.getElementById('asignaturaModal').style.display = 'block';
+
+                    hideFields('modalBody', tecnicaturaId, anio);
+                })
+                .catch(error => console.error('Error al cargar el formulario de creación:', error));
+        }
+
+        function hideFields(containerId, tecnicaturaId, anio) {
+            const container = document.getElementById(containerId);
+            // Ocultar labels
+            const labelTecnicatura = container.querySelector('label[for="asignatura_tecnicatura"]');
+            if (labelTecnicatura) {
+                labelTecnicatura.style.display = 'none';
+            }
+
+            const labelAnio = container.querySelector('label[for="asignatura_anio"]');
+            if (labelAnio) {
+                labelAnio.style.display = 'none';
+            }
+
+            const labelProgram = container.querySelector('label[for="asignatura_programa"]');
+            if (labelProgram) {
+                labelProgram.style.display = 'none';
+            }
+
+            // Ocultar y asignar valores a los inputs
+            const tecnicaturaInput = container.querySelector('#asignatura_tecnicatura');
+            if (tecnicaturaInput) {
+                tecnicaturaInput.value = tecnicaturaId;
+                tecnicaturaInput.setAttribute('readonly', true);
+                tecnicaturaInput.style.display = 'none';
+            }
+
+            const programInput = container.querySelector('#asignatura_programa');
+            if (programInput) {
+                programInput.value = tecnicaturaId;
+                programInput.setAttribute('readonly', true);
+                programInput.style.display = 'none';
+            }
+
+            const anioInput = container.querySelector('#asignatura_anio');
+            if (anioInput) {
+                anioInput.value = anio;
+                anioInput.setAttribute('readonly', true);
+                anioInput.style.display = 'none';
+            }
+        }
+
+
+        function closeModalAsignatura() {
+            document.getElementById('asignaturaModal').style.display = 'none';
+             document.getElementById('modalBody').innerHTML = '';
+        }
+
+        //crear tecnicatura nueva
+        function openCreateModalTec() {
+            fetch("{{ path('crear_tecnicatura')}}")
+            .then(response => response.text())
+                .then(html => {
+                    // Mostrar el contenido en el modal
+                    document.getElementById('tecnicaturaBody').innerHTML = html;
+                    document.getElementById('tecnicaturaModal').style.display = 'block';
+                })
+                .catch(error => console.error('Error al cargar el formulario de edición:', error));
+        }
+
+        function closeModalTecnicatura() {
+            document.getElementById('tecnicaturaModal').style.display = 'none';
+             document.getElementById('tecnicaturaBody').innerHTML = '';
+        }
+    </script>
+
+    
+    {# Seccion de ocultar los botones cuando no hay pdf y mostrar un label -no hay pdf- #}
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            // Realiza una solicitud para obtener la lista de PDFs
+            fetch("{{ path('pdf_list')}}")
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Error en la respuesta del servidor');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    // Inicializar arrays vacíos para almacenar los PDFs
+                    let tecnicaturasPdfs = [];
+                    let asignaturasPdfs = [];
+
+                    // Construir tecnicaturasPdfs
+                    if (Array.isArray(data.tecnicaturas)) {
+                        data.tecnicaturas.forEach(item => {
+                            if (typeof item === 'string') {
+                                tecnicaturasPdfs.push(item.split('/').pop());
+                            } else if (typeof item === 'object' && Object.values(item).length > 0) {
+                                Object.values(item).forEach(pdf => {
+                                    tecnicaturasPdfs.push(pdf.split('/').pop());
+                                });
+                            }
+                        });
+                    } else if (typeof data.tecnicaturas === 'string') {
+                        tecnicaturasPdfs.push(data.tecnicaturas.split('/').pop());
+                    } else if (typeof data.tecnicaturas === 'object' && Object.values(data.tecnicaturas).length > 0) {
+                        Object.values(data.tecnicaturas).forEach(pdf => {
+                            tecnicaturasPdfs.push(pdf.split('/').pop());
+                        });
+                    }
+
+                    // Construir asignaturasPdfs
+                    if (Array.isArray(data.asignaturas)) {
+                        data.asignaturas.forEach(item => {
+                            if (typeof item === 'string') {
+                                asignaturasPdfs.push(item.split('/').pop());
+                            } else if (typeof item === 'object' && Object.values(item).length > 0) {
+                                Object.values(item).forEach(pdf => {
+                                    asignaturasPdfs.push(pdf.split('/').pop());
+                                });
+                            }
+                        });
+                    } else if (typeof data.asignaturas === 'string') {
+                        asignaturasPdfs.push(data.asignaturas.split('/').pop());
+                    } else if (typeof data.asignaturas === 'object' && Object.values(data.asignaturas).length > 0) {
+                        Object.values(data.asignaturas).forEach(pdf => {
+                            asignaturasPdfs.push(pdf.split('/').pop());
+                        });
+                    }
+
+                    // Log para verificar el contenido de las listas de PDFs (opcional)
+                    console.log('PDFs de Tecnicauras:', tecnicaturasPdfs);
+                    console.log('PDFs de Asignaturas:', asignaturasPdfs);
+
+                    // Selecciona todos los enlaces con la clase 'pdf-link'
+                    const pdfLinks = document.querySelectorAll('.pdf-link');
+
+                    pdfLinks.forEach(function(link) {
+                        const pdfPath = link.getAttribute('data-pdf-path');
+                        let pdfExists = false;
+
+                        // Verifica si el archivo existe en alguna de las listas de PDFs
+                        if (pdfPath.includes('tecnicaturas')) {
+                            pdfExists = tecnicaturasPdfs.includes(pdfPath.split('/').pop());
+                        } else if (pdfPath.includes('asignaturas')) {
+                            pdfExists = asignaturasPdfs.includes(pdfPath.split('/').pop());
+                        }
+
+                        if (!pdfExists) {
+                            // Si el archivo no existe, oculta el enlace y muestra el mensaje alternativo
+                            link.style.display = 'none';
+                            link.nextElementSibling.style.display = 'inline'; // Muestra "No hay PDF"
+                        } else {
+                            // Si el archivo existe, habilita el botón "Abrir PDF"
+                            link.querySelector('button').disabled = false;
+                        }
+                    });
+                })
+                .catch(error => {
+                    // Maneja cualquier error en la solicitud
+                    console.error('Error al obtener la lista de PDFs:', error);
+
+                    // Oculta todos los enlaces de PDFs y muestra el mensaje alternativo en caso de error
+                    const pdfLinks = document.querySelectorAll('.pdf-link');
+                    pdfLinks.forEach(function(link) {
+                        link.style.display = 'none';
+                        link.nextElementSibling.style.display = 'inline'; // Muestra "No hay PDF"
+                    });
+                });
+        });
+    </script>
+
+
+
+{% endblock %}
+
+{% block body %}
+    {% for label, messages in app.session.flashbag.all() %}
+        {% for message in messages %}
+            {#<div class="alert alert-{{ label }}">
+                {{ message }}
+            </div>#}
+        {% endfor %}
+    {% endfor %}
+
+    <div id="body-vistas">
+        <div id="contenedor-tecnicaturas" class="contenedor-bloque">
+            <h1 id="vistas">Tecnicaturas y Asignaturas</h1>
+
+            <div class="menu-acciones-filtros">
+                <div class="flitros">
+                <label for="searchNombre">Buscar por Nombre:</label>
+                <input type="text" id="searchNombre" onkeyup="filterTableTecnicatura()" placeholder="Buscar por nombre...">
+                <label for="searchResolucion">Buscar por Resolucion:</label>
+                <input type="text" id="searchResolucion" onkeyup="filterTableTecnicatura()" placeholder="Buscar por resolucion...">
+                </div>
+                <button onclick="openCreateModalTec()" class="btn btn-primary">Crear Tecnicatura</button>
+            </div>
+
+            <table class="tabla_home" id="tablaTecnicaturas" border="1" width="100%">
+            <thead>
+                <tr>
+                    <th>Tecnicaturas</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for tecnicatura in tecnicaturas %}
+                    <tr class="fila-clicable"
+                        style="cursor: pointer;"
+                        onclick="showAsignaturas({{ tecnicatura.id }})">
+                        <td>
+                            <strong>{{ tecnicatura.nombre }}</strong><br>
+                            Duración: {{ tecnicatura.duracion }} años<br>
+                            Asignaturas: {{ tecnicatura.cantidadAsignaturas }}<br>
+                            Resolución Nº {{ tecnicatura.numeroResolucion }}
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td style="text-align:center;">No se encontraron registros</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+       </div>
+
+        
+{% for tecnicatura in tecnicaturas %}
+<div id="contenedor-comisiones-{{ tecnicatura.id }}" class="contenedor-bloque" style="display: none;">
+
+    <!-- 🔹 TÍTULO PRINCIPAL -->
+    <h2 class="titulo-tecnicatura">{{ tecnicatura.nombre }}</h2>
+
+    <!-- 🔹 BOTONES GENERALES DE LA TECNICATURA -->
+    <div class="menu-acciones-filtros" style="margin-bottom: 20px;">
+        <button type="button" onclick="showTecnicaturas()" class="btn btn-secondary">
+            Volver a Tecnicaturas
+        </button>
+
+        <button id="guardar-resolucion-dinamico" class="btn btn-primary"
+                onclick="document.getElementById('upload-file-dinamico').click();">
+            Guardar Resolución
+        </button>
+
+        <form id="upload-form-dinamico" action="{{ path('upload_pdf') }}" method="post"
+              enctype="multipart/form-data" style="display:none;">
+            <input type="hidden" name="tecnicatura_id" id="tecnicatura_id_hidden" value="">
+            <input type="file" id="upload-file-dinamico" name="pdf_file" accept="application/pdf"
+                   onchange="document.getElementById('upload-form-dinamico').submit();">
+        </form>
+
+        <a href="#" target="_blank" id="abrir-pdf-dinamico" class="pdf-link">
+            <button type="button" class="btn btn-info">Abrir PDF</button>
+        </a>
+        <span class="pdf-not-found" style="display: none;">No hay PDF</span>
+    </div>
+
+    <!-- 🔹 BLOQUES DE ASIGNATURAS POR AÑO -->
+    <div id="bloquesAsignaturas_{{ tecnicatura.id }}" class="bloques-asignaturas">
+
+        {% set anios = {
+            1: asignaturas|filter(a => a.tecnicatura.id == tecnicatura.id and a.anio == 1),
+            2: asignaturas|filter(a => a.tecnicatura.id == tecnicatura.id and a.anio == 2),
+            3: asignaturas|filter(a => a.tecnicatura.id == tecnicatura.id and a.anio == 3)
+        } %}
+
+        {% for anio, asignaturasAnio in anios %}
+            <div class="bloque-anio">
+                <!-- Encabezado del Año -->
+                <div class="encabezado-anio">
+                    <h3>{{ anio }}° Año</h3>
+                    <button onclick="openCreateModal({{ tecnicatura.id }}, {{ anio }})" class="btn-primary">
+                        + Crear asignatura
+                    </button>
+                </div>
+
+                <!-- Lista de Asignaturas -->
+                {% if asignaturasAnio is not empty %}
+                    <div class="lista-asignaturas">
+                        {% for asignatura in asignaturasAnio %}
+                            <div class="asignatura-card">
+                                <div class="asignatura-detalle">
+                                    <strong class="asignatura-nombre">{{ asignatura.nombre }}</strong>
+                                    <div class="asignatura-info">
+                                        <span>Régimen: {{ asignatura.regimen }}</span>
+                                        <span>Duración: {{ asignatura.duracion }}</span>
+                                        <span>Módulos: {{ asignatura.cantmod }}</span>
+                                    </div>
+                                </div>
+
+                                <div class="asignatura-botones">
+                                    <button type="button" class="btn-primary"
+                                            onclick="openEditModal({{ asignatura.id }}, {{ tecnicatura.id }}, {{ anio }})">
+                                        Editar
+                                    </button>
+
+                                    <button class="btn-primary"
+                                            onclick="document.getElementById('upload-file-asignatura-{{ asignatura.id }}').click();">
+                                        Guardar PDF
+                                    </button>
+
+                                    <!-- Form oculto -->
+                                    <form id="upload-form-asignatura-{{ asignatura.id }}"
+                                          action="{{ path('asignatura_pdf') }}"
+                                          method="post" enctype="multipart/form-data"
+                                          style="display:none;">
+                                        <input type="hidden" name="asignatura_id" value="{{ asignatura.id }}">
+                                        <input type="hidden" name="tecnicatura_id" value="{{ asignatura.tecnicatura.id }}">
+                                        <input type="file" id="upload-file-asignatura-{{ asignatura.id }}"
+                                               name="pdf_file" accept="application/pdf"
+                                               onchange="document.getElementById('upload-form-asignatura-{{ asignatura.id }}').submit();">
+                                    </form>
+
+                                    <a href="{{ asset('archivos/asignaturas/' ~ asignatura.id ~ '.pdf') }}"
+                                       target="_blank" class="pdf-link">
+                                        <button type="button" class="btn-primary">Abrir PDF</button>
+                                    </a>
+
+                                    {% if anio != 1 %}
+                                        <a href="javascript:void(0)"
+                                           onclick="openModalCorrelativa('add', {{ asignatura.id }}, {{ tecnicatura.id }})">
+                                            <button type="button" class="btn-primary">Agregar correlativa</button>
+                                        </a>
+
+                                        <a href="javascript:void(0)"
+                                           onclick="openModalCorrelativa('view', {{ asignatura.id }}, {{ tecnicatura.id }})">
+                                            <button type="button" class="btn-primary">Ver correlativas</button>
+                                        </a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="sin-asignaturas">
+                        <p>No hay asignaturas cargadas para este año.</p>
+                    </div>
+                {% endif %}
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endfor %}
+
+
+
+
+        <script>
+        
+            function openModalCorrelativa(action, asignaturaId, tecnicaturaId) {
+                let url = '';
+                if (action === 'add') {
+                    url = "{{ path('add_correlativa', { 'asignatura_id': '__asignaturaId__', 'tecnicatura_id': '__tecnicaturaId__' }) }}"
+                        .replace('__asignaturaId__', asignaturaId)
+                        .replace('__tecnicaturaId__', tecnicaturaId);
+                                        fetch(url)
+                    .then(response => response.text())
+                    .then(html => {
+                        document.getElementById('modalCorre').innerHTML = html;
+                        document.getElementById('correlativaModal').style.display = 'block';
+
+                            const correInput = document.getElementById('correlativa_asignatura');
+
+                            // Ocultar label de tecnicatura
+                            const labelCorre = document.querySelector('label[for="correlativa_asignatura"]');
+                            if (labelCorre) {
+                                labelCorre.style.display = 'none';
+                            }
+
+                            if (correInput) { 
+                                correInput.value = asignaturaId;
+                                correInput.setAttribute('readonly', true); // Hacerlo solo lectura -suele no dar resultado al ser opciones desplegadas-
+                                correInput.style.display = 'none'; //ocultar el campo evitando que se edite por el usuario
+                            }
+
+
+                    })
+                    .catch(error => console.error('Error al cargar el contenido del modal:', error));
+
+                } else if (action === 'view') {
+                    url = "{{ path('view_correlativas', { 'asignatura_id': '__asignaturaId__' }) }}"
+                        .replace('__asignaturaId__', asignaturaId);
+                    fetch(url)
+                    .then(response => response.text())
+                    .then(html => {
+                        document.getElementById('modalCorre').innerHTML = html;
+                        document.getElementById('correlativaModal').style.display = 'block';
+                    })
+                    .catch(error => console.error('Error al cargar el contenido del modal:', error));    
+                }
+                
+            }
+
+            function closeCorrelativaModal() {
+                document.getElementById('correlativaModal').style.display = 'none';
+                document.getElementById('modalCorre').innerHTML = '';
+            }
+    
+        </script>
+
+        <!-- Modal Correlativa -->
+        <div id="correlativaModal" class="modal" style="display: none;">
+            <div class="modal-content">
+                <span class="close" onclick="closeCorrelativaModal()">&times;</span>
+                <div id="modalCorre" class="submodal"></div>
+            </div>
+        </div>
+
+
+
+
+
+        <!-- Modal para editar asignatura -->
+        <div id="editModal" class="modal" style="display:none">
+            <div class="modal-content">
+                <span class="close" onclick="closeEditModal()">&times;</span>
+                <div id="modalContent" class="submodal"></div>
+            </div>
+        </div>
+
+        <!-- Modal HTML para Crear Asignatura -->
+        <div id="asignaturaModal" class="modal" style="display: none;">
+            <div class="modal-content">
+                <span class="close" onclick="closeModalAsignatura()">&times;</span>
+                <div id="modalBody" class="submodal"></div>
+            </div>
+        </div>
+
+        <!-- Modal HTML para Crear tecnicatura -->
+        <div id="tecnicaturaModal" class="modal" style="display: none;">
+            <div class="modal-content">
+                <span class="close" onclick="closeModalTecnicatura()">&times;</span>
+                <div id="tecnicaturaBody" class="submodal"></div>
+            </div>
+        </div>
+
+ 
+
+       
+
+    </div>
+
+
+
+{% endblock %}
+
+ 
+ 
+ 

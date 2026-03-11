@@ -1,0 +1,90 @@
+/* estadistica_asistencia.css */
+
+
+.tablillacursada {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0 auto;
+    background-color: #ffffff;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    text-align: center;
+    font-size: 14px;
+}
+
+
+.tablillacursada th,
+.tablillacursada td {
+    padding: 12px;
+    border: 1px solid #ccc;
+}
+
+.tablillacursada thead th {
+    background-color: #4e73df;
+    color: white;
+    font-weight: bold;
+    text-transform: uppercase;
+}
+
+.tablillacursada tbody tr:nth-child(even) {
+    background-color: #f9f9f9;
+}
+
+.tablillacursada tbody tr:hover {
+    background-color: #e6f0ff;
+}
+
+#fechatablilla {
+    font-weight: bold;
+    color:#ffffff;
+}
+
+.contenedor-acciones {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 20px;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.accion-izquierda {
+    flex: 0 0 auto;
+}
+.accion-centro {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+        min-width: 300px;
+}
+
+.botondeporcentaje {
+    padding: 10px 20px;
+    background-color: #4e73df;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    margin: 0;
+}
+
+
+.botondeporcentaje:hover {
+    background-color: #2e58a1;
+}
+
+.icono-descarga {
+    width: 32px;
+    height: 32px;
+    transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.icono-descarga:hover {
+    transform: scale(1.25);
+    filter: brightness(1.2);
+}
+
+.descargar-planilla {
+    color: white !important;
+}

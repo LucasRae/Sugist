@@ -1,0 +1,1472 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Hello VistascursadaController!{% endblock %}
+{% block stylesheets %}
+{{ parent() }}
+    <link rel="stylesheet" href="{{ asset('css/Vistascursada.css') }}">
+    {% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    
+
+    {#Scripts de filtros, vistas de tablas y la session iniciada -vista del usuario-#}
+
+    
+    <script>
+       
+
+        function filterCursadas(comisionId) {
+            let searchEstudiante = document.getElementById("searchAsignatura_" + comisionId).value.toLowerCase();
+            let table = document.getElementById("tablaCursada_" + comisionId); // Obtener la tabla de cursadas específica
+            let rows = table.getElementsByTagName("tr");
+
+            for (let i = 2; i < rows.length; i++) { // Comienza en 2 para omitir los encabezados
+                let cells = rows[i].getElementsByTagName("td");
+                if (cells.length > 0) {
+                    let estudiante = cells[1].textContent.toLowerCase(); // Cambiado a la columna de estudiante
+
+                    if (estudiante.includes(searchEstudiante)) {
+                        rows[i].style.display = "";
+                    } else {
+                        rows[i].style.display = "none";
+                    }
+                }
+            }
+        }
+
+
+       document.addEventListener('DOMContentLoaded', function() {
+
+    // 1️⃣ Ocultar todo al inicio
+    document.querySelectorAll('[id^="contenedor-comisiones-"], [id^="contenedorCursada_"]').forEach(div => {
+        div.style.display = 'none';
+    });
+
+    // Mostrar solo tecnicaturas
+    const contenedorTec = document.getElementById('contenedor-tecnicaturas');
+    if (contenedorTec) contenedorTec.style.display = 'block';
+
+    const search = document.getElementById('searchs');
+    if (search) search.style.display = 'block';
+
+    // 2️⃣ Mostrar según Twig si existen variables definidas
+    {% if comId is defined and comId is not null %}
+        showCursada({{ comId|default('null') }}, {{ tecId|default('null') }});
+    {% elseif tecId is defined and tecId is not null %}
+        showComision({{ tecId|default('null') }});
+    {% endif %}
+
+    {% if cursoId is defined and cursoId is not null %}
+        showCurso({{ cursoId|default('null') }});
+    {% endif %}
+});
+
+
+// Mostrar tecnicaturas y ocultar todo lo demás
+function showTecnicaturas() {
+    // Ocultar todas las comisiones
+    document.querySelectorAll('[id^="contenedor-comisiones-"]').forEach(div => div.style.display = 'none');
+
+    // Ocultar todas las cursadas
+    document.querySelectorAll('[id^="contenedorCursada_"]').forEach(div => div.style.display = 'none');
+
+    // Mostrar contenedor de tecnicaturas
+    const tecnicaturas = document.getElementById('contenedor-tecnicaturas');
+    if (tecnicaturas) tecnicaturas.style.display = 'block';
+
+    // Mostrar buscador
+    const search = document.getElementById('searchs');
+    if (search) search.style.display = 'block';
+}
+
+// Ocultar tecnicaturas
+function hideTecnicaturas() {
+    const tecnicaturas = document.getElementById('contenedor-tecnicaturas');
+    if (tecnicaturas) tecnicaturas.style.display = 'none';
+
+    const search = document.getElementById('searchs');
+    if (search) search.style.display = 'none';
+}
+
+// Mostrar comisiones de una tecnicatura
+function showComision(tecnicaturaId) {
+    hideTecnicaturas();
+
+    // Ocultar todas las cursadas
+    document.querySelectorAll('[id^="contenedorCursada_"]').forEach(div => div.style.display = 'none');
+
+    // Mostrar comisiones de la tecnicatura seleccionada
+    const comisiones = document.getElementById(`contenedor-comisiones-${tecnicaturaId}`);
+    if (comisiones) comisiones.style.display = 'block';
+}
+
+// Ocultar comisiones y volver a tecnicaturas
+function hideComision(tecnicaturaId) {
+    const comisiones = document.getElementById(`contenedor-comisiones-${tecnicaturaId}`);
+    if (comisiones) comisiones.style.display = 'none';
+
+    showTecnicaturas();
+}
+// Mostrar cursada de una comisión
+function showCursada(comisionId, tecnicaturaId) {
+    // Oculta todas las comisiones y cursadas
+    document.querySelectorAll('[id^="contenedor-comisiones-"], [id^="contenedorCursada_"]').forEach(div => div.style.display = 'none');
+
+    // Muestra la cursada correcta
+    const cursada = document.getElementById(`contenedorCursada_${comisionId}_${tecnicaturaId}`);
+    if (cursada) cursada.style.display = 'block';
+
+    // Ocultar buscador
+    const search = document.getElementById('searchs');
+    if (search) search.style.display = 'none';
+}
+
+// Ocultar cursada y volver a comisiones
+function hideCursada(comisionId, tecnicaturaId) {
+    const cursada = document.getElementById(`contenedorCursada_${comisionId}_${tecnicaturaId}`);
+    if (cursada) cursada.style.display = 'none';
+
+    const comisiones = document.getElementById(`contenedor-comisiones-${tecnicaturaId}`);
+    if (comisiones) comisiones.style.display = 'block';
+}
+
+// Mostrar cursada de un curso específico
+function showCursoCursada(comisionId, tecnicaturaId, asignaturaId, cursoId) {
+    // Ocultar todos los divs de cursos/cursadas
+    document.querySelectorAll('[id^="contenedorCursoCursada_"]').forEach(div => div.style.display = 'none');
+
+    // Mostrar el div correcto
+    const cursoDiv = document.getElementById(`contenedorCursoCursada_${comisionId}_${tecnicaturaId}_${asignaturaId}_${cursoId}`);
+    if (cursoDiv) cursoDiv.style.display = 'block';
+
+    // Ocultar el listado de cursadas de la comisión
+    const cursadaDiv = document.getElementById(`contenedorCursada_${comisionId}_${tecnicaturaId}`);
+    if (cursadaDiv) cursadaDiv.style.display = 'none';
+}
+
+// Volver de la cursada de un curso a la lista de cursadas de la comisión
+function hideCursoCursada(comisionId, tecnicaturaId) {
+    // Ocultar todos los cursos
+    document.querySelectorAll('[id^="contenedorCursoCursada_"]').forEach(div => div.style.display = 'none');
+
+    // Mostrar de nuevo la lista de cursadas de la comisión
+    const cursadaDiv = document.getElementById(`contenedorCursada_${comisionId}_${tecnicaturaId}`);
+    if (cursadaDiv) cursadaDiv.style.display = 'block';
+}
+
+       
+
+        
+// OCULTAR TODAS LAS TABLAS
+        
+
+        function hideAllTables() {
+            // Ocultar todas las tablas de Comisiones, Cursadas y Tecnicaturas
+            let tables = document.querySelectorAll('.tabla_home, .tabla_comision, .tabla_cursada, .tabla_curso');
+            tables.forEach(table => table.style.display = 'none');
+
+            // Mostrar la tabla de tecnicaturas principal
+            let tablaTecnicaturas = document.getElementById('tablaTecnicaturas');
+            if (tablaTecnicaturas) {
+                tablaTecnicaturas.style.display = '';
+            }
+
+            // Mostrar filtro de tecnicaturas
+            let search = document.getElementById(`searchs`);
+            if (search) {
+                search.style.display = '';
+            }
+
+            // Ocultar el botón de regresar
+            let backButton = document.getElementById(`backButton`);
+            if (backButton) {
+                backButton.style.display = 'none';
+            }
+        }
+
+      
+
+    </script>
+   
+
+
+    {#script para crear comisiones#}
+    <script>
+        function openModal1(tecnicaturaId) {
+            // Generar la URL con los IDs correctos
+            const url = "{{ path('crear_comision', { 'tecnicatura_id': '__tecnicaturaId__' }) }}"
+                .replace('__tecnicaturaId__', tecnicaturaId);
+            // Realizar la solicitud fetch
+            fetch(url)
+                .then(response => response.text())
+                .then(html => {
+                    document.getElementById('modalBody-1').innerHTML = html;
+                    document.getElementById('Modal1').style.display = 'block';
+
+
+                    // Asignar valores y manipular campos
+                    const anioInput = document.getElementById('comision_anio');
+                    const comisionInput = document.getElementById('comision_comision');
+                    const turnoInput = document.getElementById('comision_turno');
+                    const tecnicaturaInput = document.getElementById('comision_tecnicatura');
+
+                    // Ocultar label de tecnicatura
+                    const labelTecnicatura = document.querySelector('label[for="comision_tecnicatura"]');
+                    if (labelTecnicatura) {
+                        labelTecnicatura.style.display = 'none';
+                    }
+
+                    if (tecnicaturaInput) {  //aqui evaluo la tec id de la posicion donde estoy y guardo en el input 
+                        tecnicaturaInput.value = tecnicaturaId;
+                        tecnicaturaInput.setAttribute('readonly', true); // Hacerlo solo lectura -suele no dar resultado al ser opciones desplegadas-
+                        tecnicaturaInput.style.display = 'none'; //ocultar el campo evitando que se edite por el usuario
+                    }
+                    
+                })  
+                .catch(error => console.error('Error al cargar el formulario de edición:', error));
+        }
+        function closeModal1() {
+            document.getElementById('Modal1').style.display = 'none';
+            document.getElementById('modalBody-1').innerHTML = '';
+        }
+    </script>
+
+    {#script para editar comisiones#}
+    <script>
+        function openModal11(comisionId, tecnicaturaId) {
+            // Generar la URL con los IDs correctos
+            const url = "{{ path('editar_comision', { 'comision_id': '__comisionId__', 'tecnicatura_id': '__tecnicaturaId__' }) }}"
+                .replace('__comisionId__', comisionId)
+                .replace('__tecnicaturaId__', tecnicaturaId);
+            // Realizar la solicitud fetch
+            fetch(url)
+                .then(response => response.text())
+                .then(html => {
+                    document.getElementById('modalBody-11').innerHTML = html;
+                    document.getElementById('Modal11').style.display = 'block';
+                    // Asignar valores y manipular campos
+                    const anioInput = document.getElementById('comision_anio');
+                    const comisionInput = document.getElementById('comision_comision');
+                    const turnoInput = document.getElementById('comision_turno');
+                    const tecnicaturaInput = document.getElementById('comision_tecnicatura');
+
+                    // Ocultar label de tecnicatura
+                    const labelTecnicatura = document.querySelector('label[for="comision_tecnicatura"]');
+                    if (labelTecnicatura) {
+                        labelTecnicatura.style.display = 'none';
+                    }
+
+                    if (tecnicaturaInput) {  //aqui evaluo la tec id de la posicion donde estoy y guardo en el input 
+                        tecnicaturaInput.value = tecnicaturaId;
+                        tecnicaturaInput.setAttribute('readonly', true); // Hacerlo solo lectura -suele no dar resultado al ser opciones desplegadas-
+                        tecnicaturaInput.style.display = 'none'; //ocultar el campo evitando que se edite por el usuario
+                    } 
+                })  
+                .catch(error => console.error('Error al cargar el formulario de edición:', error));
+        }
+        function closeModal11() {
+            document.getElementById('Modal11').style.display = 'none';
+            document.getElementById('modalBody-11').innerHTML = '';
+        }
+    </script>
+
+     {# Script para crear horarios #}
+<script>
+function openModalHorario(cursoId) {
+   const url = "{{ path('app_vistascursada_horario_new', { 'curso_id': 'CURSO_ID' }) }}".replace('CURSO_ID', cursoId);
+
+
+    fetch(url)
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Error al cargar el formulario: ' + response.statusText);
+            }
+            return response.text();
+        })
+        .then(html => {
+            document.getElementById('modalBodyHorario').innerHTML = html;
+            document.getElementById('ModalHorario').style.display = 'block';
+
+            const cursoInput = document.getElementById('horario_curso');
+            if (cursoInput) {
+                cursoInput.value = cursoId;
+                cursoInput.style.display = 'none';
+                const label = document.querySelector('label[for="horario_curso"]');
+                if (label) label.style.display = 'none';
+            }
+
+            const form = document.getElementById('form-horario');
+            if (form) {
+                form.addEventListener('submit', function(event) {
+                    event.preventDefault();
+                    const formData = new FormData(form);
+                    fetch(url, {
+                        method: 'POST',
+                        body: formData
+                    })
+                    .then(response => {
+                        if (response.ok) {
+                            closeModalHorario();
+                            location.reload();
+                        } else {
+                            return response.text().then(html => {
+                                document.getElementById('modalBodyHorario').innerHTML = html;
+                            });
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error al guardar el horario:', error);
+                        alert('Hubo un error al guardar el horario.');
+                    });
+                });
+            }
+        })
+        .catch(error => {
+            console.error('Error al cargar el formulario de horario:', error);
+            alert('No se pudo cargar el formulario de horario. Intenta nuevamente.');
+        });
+}
+
+function closeModalHorario() {
+    document.getElementById('ModalHorario').style.display = 'none';
+    document.getElementById('modalBodyHorario').innerHTML = '';
+}
+</script>
+
+{#Script para editar horarios#}
+    <script>
+function openModalEditHorario(horarioId) {
+    const url = "{{ path('app_vistascursada_horario_edit', {'horario_id': 'HORARIO_ID'}) }}".replace('HORARIO_ID', horarioId);
+
+    fetch(url)
+    .then(response => {
+        if (!response.ok) throw new Error('Error al cargar formulario');
+        return response.text();
+    })
+    .then(html => {
+        document.getElementById('modalBodyEditHorario').innerHTML = html;
+        document.getElementById('ModalEditHorario').style.display = 'block';
+
+        // Ocultar el campo curso si existe
+        const cursoInput = document.getElementById('horario_curso');
+        if (cursoInput) {
+            cursoInput.style.display = 'none';
+            const labelCurso = document.querySelector('label[for="horario_curso"]');
+            if(labelCurso) labelCurso.style.display = 'none';
+        }
+
+        // Agregar manejador al submit
+        const form = document.querySelector('#modalBodyEditHorario form');
+        if (form) {
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const formData = new FormData(form);
+                fetch(url, {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                })
+                .then(response => {
+                    if (response.status === 204) {
+                        closeModalEditHorario();
+                        location.reload();
+                    } else {
+                        return response.text().then(html => {
+                            document.getElementById('modalBodyEditHorario').innerHTML = html;
+                        });
+                    }
+                })
+                .catch(err => {
+                    alert('Error al guardar horario');
+                    console.error(err);
+                });
+            });
+        }
+    })
+    .catch(error => {
+        alert('No se pudo cargar el formulario de edición.');
+        console.error(error);
+    });
+}
+
+function closeModalEditHorario() {
+    document.getElementById('ModalEditHorario').style.display = 'none';
+    document.getElementById('modalBodyEditHorario').innerHTML = '';
+}
+</script>
+
+
+
+
+
+    {#script para crear cursada docente#}
+    <script>
+        function openModal4(cursoId) {
+            // Generar la URL con los IDs correctos
+            const url = "{{ path('crear_cursada_docente', { 'curso_id': '__cursoId__' }) }}"
+                .replace('__cursoId__', cursoId);
+            // Realizar la solicitud fetch
+            fetch(url)
+                .then(response => response.text())
+                .then(html => {
+                    document.getElementById('modalBody-4').innerHTML = html;
+                    document.getElementById('Modal4').style.display = 'block';
+                    // Asignar valores y manipular campos
+                    const tomaInput = document.getElementById('cursada_docente_toma');
+                    const ceseInput = document.getElementById('cursada_docente_cese');
+                    const docenteInput = document.getElementById('cursada_docente_docente');
+                    const revistaInput = document.getElementById('cursada_docente_revista');
+                    const licenciaInput = document.getElementById('cursada_docente_licencia');
+                    const cursoInput = document.getElementById('cursada_docente_curso');
+
+                    // Ocultar label de tecnicatura
+                    const labelCurso = document.querySelector('label[for="cursada_docente_curso"]');
+                    if (labelCurso) {
+                        labelCurso.style.display = 'none';
+                    }
+
+                    if (cursoInput) {  //aqui evaluo la tec id de la posicion donde estoy y guardo en el input 
+                        cursoInput.value = cursoId;
+                        cursoInput.setAttribute('readonly', true); // Hacerlo solo lectura -suele no dar resultado al ser opciones desplegadas-
+                        cursoInput.style.display = 'none'; //ocultar el campo evitando que se edite por el usuario
+                    }
+                    
+                })  
+                .catch(error => console.error('Error al cargar el formulario de cursada docente:', error));
+        }
+        function closeModal4() {
+            document.getElementById('Modal4').style.display = 'none';
+            document.getElementById('modalBody-4').innerHTML = '';
+        }
+    </script>
+
+    {#script para editar cursada docente#}
+    <script>
+        function openModal41(cursoId, cursadaDocenteId) {
+            // Generar la URL con los IDs correctos
+            const url = "{{ path('editar_cursada_docente', { 'curso_id': '__cursoId__', 'cursada_docente_id': '__cursadaDocenteId__' }) }}"
+                .replace('__cursoId__', cursoId)
+                .replace('__cursadaDocenteId__', cursadaDocenteId);
+            // Realizar la solicitud fetch
+            fetch(url)
+                .then(response => response.text())
+                .then(html => {
+                    document.getElementById('modalBody-41').innerHTML = html;
+                    document.getElementById('Modal41').style.display = 'block';
+
+
+                    // Asignar valores y manipular campos
+                    const tomaInput = document.getElementById('cursada_docente_toma');
+                    const ceseInput = document.getElementById('cursada_docente_cese');
+                    const docenteInput = document.getElementById('cursada_docente_docente');
+                    const revistaInput = document.getElementById('cursada_docente_revista');
+                    const licenciaInput = document.getElementById('cursada_docente_licencia');
+                    const cursoInput = document.getElementById('cursada_docente_curso');
+
+                    // Ocultar label de tecnicatura
+                    const labelDocente = document.querySelector('label[for="cursada_docente_docente"]');
+                    if (labelDocente) {
+                        labelDocente.style.display = 'none';
+                    }
+
+                    if (docenteInput) {  //aqui evaluo la tec id de la posicion donde estoy y guardo en el input 
+                        docenteInput.setAttribute('readonly', true); // Hacerlo solo lectura -suele no dar resultado al ser opciones desplegadas-
+                        docenteInput.style.display = 'none'; //ocultar el campo evitando que se edite por el usuario
+                    }
+
+                    // Ocultar label de tecnicatura
+                    const labelCurso = document.querySelector('label[for="cursada_docente_curso"]');
+                    if (labelCurso) {
+                        labelCurso.style.display = 'none';
+                    }
+
+                    if (cursoInput) {  //aqui evaluo la tec id de la posicion donde estoy y guardo en el input 
+                        cursoInput.value = cursoId;
+                        cursoInput.setAttribute('readonly', true); // Hacerlo solo lectura -suele no dar resultado al ser opciones desplegadas-
+                        cursoInput.style.display = 'none'; //ocultar el campo evitando que se edite por el usuario
+                    }
+                    
+                })  
+                .catch(error => console.error('Error al cargar el formulario de cursada docente:', error));
+        }
+        function closeModal41() {
+            document.getElementById('Modal41').style.display = 'none';
+            document.getElementById('modalBody-41').innerHTML = '';
+        }
+    </script>
+
+    {#Script para agregar curso#}
+    <script>
+        function openModal3(tecnicaturaId, comisionId) {
+            // Verificar si los IDs están correctos
+            if (!tecnicaturaId || !comisionId) {
+                console.error("IDs inválidos. Tecnicatura ID o Comisión ID está faltando.");
+                return;
+            }
+            // Generar la URL con los IDs correctos
+            const url = "{{ path('crear_curso', { 'tecnicatura_id': '__tecnicaturaId__', 'comision_id': '__comisionId__' }) }}"
+                .replace('__tecnicaturaId__', encodeURIComponent(tecnicaturaId))
+                .replace('__comisionId__', encodeURIComponent(comisionId));
+            // Realizar la solicitud fetch
+            fetch(url)
+                .then(response => response.text())
+                .then(html => {
+                    document.getElementById('modalBody-3').innerHTML = html;
+                    document.getElementById('Modal3').style.display = 'block';
+
+
+                    // Asignar valores y manipular campos
+                    const cicloInput = document.getElementById('curso_ciclo_lectivo');
+                    const horarioInput = document.getElementById('curso_horario');
+                    const asignaturaInput = document.getElementById('curso_asignatura');
+                    const comisionInput = document.getElementById('curso_comision');
+
+
+                    
+                    
+
+                    // Ocultar label de nota se generan las notas vacias
+                    const labelComision = document.querySelector('label[for="curso_comision"]');
+                    if (labelComision) {
+                        labelComision.style.display = 'none';
+                    }
+
+                    if (comisionInput) {  //aqui evaluo la tec id de la posicion donde estoy y guardo en el input 
+                        comisionInput.value = comisionId;
+                        comisionInput.setAttribute('readonly', true); // Hacerlo solo lectura -suele no dar resultado al ser opciones desplegadas-
+                        comisionInput.style.display = 'none'; //ocultar el campo evitando que se edite por el usuario
+                    }                  
+                })  
+                .catch(error => console.error('Error al cargar el formulario de edición:', error));
+        }
+        function closeModal3() {
+            document.getElementById('Modal3').style.display = 'none';
+            document.getElementById('modalBody-31').innerHTML = '';
+        }
+    </script>
+
+    {#script para editar curso#}
+    <script>
+        function openModal31(cursoId, asignaturaId, comisionId) {
+            // Generar la URL con los IDs correctos
+            const url = "{{ path('editar_curso', { 'curso_id': '__cursoId__'}) }}"
+                .replace('__cursoId__', cursoId);
+            // Realizar la solicitud fetch
+            fetch(url)
+                .then(response => response.text())
+                .then(html => {
+                    document.getElementById('modalBody-31').innerHTML = html;
+                    document.getElementById('Modal31').style.display = 'block';
+
+                    // Asignar valores y manipular campos
+                    const cicloInput = document.getElementById('curso_ciclo_lectivo');
+                    const horarioInput = document.getElementById('curso_horario');
+                    const asignaturaInput = document.getElementById('curso_asignatura');
+                    const comisionInput = document.getElementById('curso_comision');                 
+                    // Ocultar label de tecnicatura
+                    const labelAsignatura = document.querySelector('label[for="curso_asignatura"]');
+                    if (labelAsignatura) {
+                        labelAsignatura.style.display = 'none';
+                    }
+
+                    if (asignaturaInput) {  //aqui evaluo la tec id de la posicion donde estoy y guardo en el input 
+                        asignaturaInput.value = asignaturaId;
+                        asignaturaInput.setAttribute('readonly', true); // Hacerlo solo lectura -suele no dar resultado al ser opciones desplegadas-
+                        asignaturaInput.style.display = 'none'; //ocultar el campo evitando que se edite por el usuario
+                    }
+
+                    // Ocultar label de nota se generan las notas vacias
+                    const labelComision = document.querySelector('label[for="curso_comision"]');
+                    if (labelComision) {
+                        labelComision.style.display = 'none';
+                    }
+
+                    if (comisionInput) {  //aqui evaluo la tec id de la posicion donde estoy y guardo en el input 
+                        comisionInput.value = comisionId;
+                        comisionInput.setAttribute('readonly', true); // Hacerlo solo lectura -suele no dar resultado al ser opciones desplegadas-
+                        comisionInput.style.display = 'none'; //ocultar el campo evitando que se edite por el usuario
+                    }
+                })  
+                .catch(error => console.error('Error al cargar el formulario de edición:', error));
+        }
+        function closeModal31() {
+            document.getElementById('Modal31').style.display = 'none';
+            document.getElementById('modalBody-31').innerHTML = '';
+        }
+    </script>
+
+        {#script para editar cursada#}
+    <script>
+        function openModal21(cursadaId, cursoId) {
+            // Generar la URL con los IDs correctos
+            const url = "{{ path('editar_cursada', { 'cursada_id': '__cursadaId__', 'curso_id': '__cursoId__'}) }}"
+                .replace('__cursadaId__', cursadaId)
+                .replace('__cursoId__', cursoId);
+            // Realizar la solicitud fetch
+            fetch(url)
+                .then(response => response.text())
+                .then(html => {
+                    document.getElementById('modalBody-21').innerHTML = html;
+                    document.getElementById('Modal21').style.display = 'block';
+                    // Asignar valores y manipular campos
+                    const condicionInput = document.getElementById('cursada_condicion');                   
+                    const alumnoInput = document.getElementById('cursada_alumno');
+                    const modalidadInput = document.getElementById('cursada_modalidad');
+                    const cursoInput = document.getElementById('cursada_curso');                  
+                    const NOTAInput = document.getElementById('cursada_nota_id');          
+                    // Ocultar label de alumno
+                    const labelAlumno = document.querySelector('label[for="cursada_alumno"]');
+                    if (labelAlumno) {
+                        labelAlumno.style.display = 'none';
+                    }
+                    if (alumnoInput) {  //aqui evaluo la tec id de la posicion donde estoy y guardo en el input 
+                        
+                        alumnoInput.setAttribute('readonly', true); // Hacerlo solo lectura -suele no dar resultado al ser opciones desplegadas-
+                        alumnoInput.style.display = 'none'; //ocultar el campo evitando que se edite por el usuario
+                    }
+                    // Ocultar label de tecnicatura
+                    const labelCurso = document.querySelector('label[for="cursada_curso"]');
+                    if (labelCurso) {
+                        labelCurso.style.display = 'none';
+                    }
+                    if (cursoInput) {  //aqui evaluo la tec id de la posicion donde estoy y guardo en el input                       
+                        cursoInput.setAttribute('readonly', true); // Hacerlo solo lectura -suele no dar resultado al ser opciones desplegadas-
+                        cursoInput.style.display = 'none'; //ocultar el campo evitando que se edite por el usuario
+                    }
+                    // Ocultar label de nota se generan las notas vacias
+                    const labelNOTA = document.querySelector('label[for="cursada_nota_id"]');
+                    if (labelNOTA) {
+                        labelNOTA.style.display = 'none';
+                    }
+                    if (NOTAInput) {  //aqui evaluo la nota id de la posicion donde estoy y guardo en el input no lo necesita al crear cursada(nota empty) 
+                        /*notaInput.value = '';  nada, ya que quiero guardar nota sin calificaciones se edita y agregan notas mas adelante*/
+                        NOTAInput.setAttribute('readonly', true); // Hacerlo solo lectura -suele no dar resultado al ser opciones desplegadas-
+                        NOTAInput.style.display = 'none'; //ocultar el campo evitando que se edite por el usuario
+                    }
+                })  
+                .catch(error => console.error('Error al cargar el formulario de edición:', error));
+        }
+        function closeModal21() {
+            document.getElementById('Modal21').style.display = 'none';
+            document.getElementById('modalBody-21').innerHTML = '';
+        }
+    </script> 
+
+  {# Script para agregar cursadas #}
+<script>
+function openModal2(tecnicaturaId, comisionId, cursoId, asignaturaNombre, comisionNombre, cupof) {
+    if (!cursoId) {
+        console.error("ID de curso faltante.");
+        return;
+    }
+
+    // Generar título al estilo del __toString() de Curso
+    const titulo = `${asignaturaNombre} - ${comisionNombre} [CUPOF: ${cupof}]`;
+    const tituloElemento = document.getElementById('modalTitleCurso');
+    if (tituloElemento) {
+        tituloElemento.textContent = `Añadir estudiante a ${titulo}`;
+    }
+
+    // Generar la URL pasando solo el cursoId
+    const url = "{{ path('crear_cursada_directo', { 'curso_id': '__cursoId__' }) }}"
+        .replace('__cursoId__', encodeURIComponent(cursoId));
+
+    // Realizar la solicitud fetch
+    fetch(url)
+        .then(response => response.text())
+        .then(html => {
+            document.getElementById('modalBody-2').innerHTML = html;
+            document.getElementById('Modal2').style.display = 'block';
+
+            $('#cursada_alumno').select2({
+    placeholder: 'Seleccionar alumno',
+    allowClear: true,
+    width: '60%',
+    minimumResultsForSearch: 5, // oculta buscador si hay pocos elementos
+    dropdownCssClass: 'select2-minimal-dropdown',
+    containerCssClass: 'select2-minimal'
+});
+
+
+            // Asignar valores y manipular campos
+            const condicionInput = document.getElementById('cursada_condicion');                   
+            const alumnoInput = document.getElementById('cursada_alumno');
+            const modalidadInput = document.getElementById('cursada_modalidad');
+            const cursoInput = document.getElementById('cursada_curso');                  
+            const notaInput = document.getElementById('cursada_nota_id');
+
+            // Ocultar label de curso
+            const labelCurso = document.querySelector('label[for="cursada_curso"]');
+            if (labelCurso) {
+                labelCurso.style.display = 'none';
+            }
+
+            if (cursoInput) {
+                cursoInput.value = cursoId;
+                cursoInput.setAttribute('readonly', true);
+                cursoInput.style.display = 'none';
+            }
+
+            // Ocultar label de nota
+            const labelNota = document.querySelector('label[for="cursada_nota_id"]');
+            if (labelNota) {
+                labelNota.style.display = 'none';
+            }
+
+            if (notaInput) {
+                notaInput.setAttribute('readonly', true);
+                notaInput.style.display = 'none';
+            }
+        })  
+        .catch(error => console.error('Error al cargar el formulario de edición:', error));
+}
+
+function closeModal2() {
+    document.getElementById('Modal2').style.display = 'none';
+    document.getElementById('modalBody-2').innerHTML = '';
+}
+</script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+
+    
+
+
+
+{% endblock %}
+
+
+{% block body %}
+
+
+    {% for label, messages in app.session.flashbag.all() %}
+        {% for message in messages %}
+            <div class="alert alert-{{ label }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endfor %}
+
+
+<!--SCRIPT PARA EL FILTRO DE CICLO LECTIVO-->
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const inputCiclo = document.getElementById('ciclo-lectivo-input');
+
+    if (inputCiclo) {
+        const currentYear = new Date().getFullYear();
+        inputCiclo.value = currentYear;
+
+        inputCiclo.addEventListener('input', function() {
+            this.value = this.value.replace(/\D/g, '').slice(0, 4);
+        });
+
+        inputCiclo.addEventListener('keydown', function(event) {
+            if (event.key === "Enter") {
+                event.preventDefault();
+                filtrarPorCicloLectivo();
+            }
+        });
+    }
+
+    window.filtrarPorCicloLectivo = function() {
+        const cicloLectivo = inputCiclo.value;
+        if (cicloLectivo.length === 4) {
+            window.location.href = "{{ url('app_vistascursada') }}?cicloLectivo=" + cicloLectivo;
+        } else {
+            alert('Por favor, ingresa un ciclo lectivo válido de 4 dígitos.');
+        }
+    }
+});
+
+</script>
+
+
+
+
+
+<script>
+    
+function toggleDropdownDocente(cursoId) {
+  const dropdown = document.getElementById('dropdown-docentes-' + cursoId);
+  if (!dropdown) return;
+
+  // Cerrar otros dropdowns docentes
+  document.querySelectorAll('.dropdown-docentes.show').forEach(menu => {
+    if (menu !== dropdown) {
+      menu.classList.remove('show');
+      menu.style.display = 'none';
+    }
+  });
+  // Cerrar dropdowns horarios para que no estén abiertos juntos
+  document.querySelectorAll('.dropdown-horarios.show').forEach(menu => {
+    menu.classList.remove('show');
+    menu.style.display = 'none';
+  });
+
+  // Alternar el dropdown clickeado
+  if (dropdown.classList.contains('show')) {
+    dropdown.classList.remove('show');
+    dropdown.style.display = 'none';
+  } else {
+    dropdown.classList.add('show');
+    dropdown.style.display = 'block';
+  }
+}
+
+function toggleDropdownHorario(cursoId) {
+  const dropdown = document.getElementById('dropdown-horarios-' + cursoId);
+  if (!dropdown) return;
+
+  // Cerrar otros dropdowns horarios
+  document.querySelectorAll('.dropdown-horarios.show').forEach(menu => {
+    if (menu !== dropdown) {
+      menu.classList.remove('show');
+      menu.style.display = 'none';
+    }
+  });
+  // Cerrar dropdowns docentes para que no estén abiertos juntos
+  document.querySelectorAll('.dropdown-docentes.show').forEach(menu => {
+    menu.classList.remove('show');
+    menu.style.display = 'none';
+  });
+
+  // Alternar el dropdown clickeado
+  if (dropdown.classList.contains('show')) {
+    dropdown.classList.remove('show');
+    dropdown.style.display = 'none';
+  } else {
+    dropdown.classList.add('show');
+    dropdown.style.display = 'block';
+  }
+}
+
+// Cerrar dropdowns si clic afuera
+document.addEventListener('click', function(event) {
+  if (!event.target.closest('.editar-container')) {
+    document.querySelectorAll('.dropdown-horarios.show, .dropdown-docentes.show').forEach(menu => {
+      menu.classList.remove('show');
+      menu.style.display = 'none';
+    });
+  }
+});
+
+
+</script>
+
+
+<script>
+// FILTRO DE TECNICATURAS
+function filterTableTecnicatura() {
+    let searchNombre = document.getElementById("searchNombre").value.toLowerCase();
+    let searchReso = document.getElementById("searchResolucion").value.toLowerCase();
+    let table = document.getElementById("tablaTecnicaturas");
+    let rows = table.getElementsByTagName("tr");
+
+    for (let i = 1; i < rows.length; i++) {
+        let cells = rows[i].getElementsByTagName("td");
+        if (cells.length === 0) continue; // Evita errores en filas vacías
+
+        let contenido = cells[0].textContent.toLowerCase();
+
+        // Buscar si el texto contiene ambos filtros
+        if (contenido.includes(searchNombre) && contenido.includes(searchReso)) {
+            rows[i].style.display = "";
+        } else {
+            rows[i].style.display = "none";
+        }
+    }
+}
+</script>
+<script>
+
+    function filtrarComisiones(tecnicaturaId) {
+    const anio = document.getElementById(`filtroAnio_${tecnicaturaId}`).value;
+    const turno = document.getElementById(`filtroTurno_${tecnicaturaId}`).value;
+    const estado = document.getElementById(`filtroEstado_${tecnicaturaId}`).value;
+
+    const tabla = document.getElementById(`tablaComision_${tecnicaturaId}`);
+    const filas = tabla.querySelectorAll("tbody tr");
+
+    filas.forEach(fila => {
+        const tdAnio = fila.cells[0].textContent.trim();
+        const tdTurno = fila.cells[3].textContent.trim();
+        const tdEstado = fila.cells[2].textContent.trim();
+
+        let mostrar = true;
+
+        if(anio && tdAnio !== anio) mostrar = false;
+        if(turno && tdTurno !== turno) mostrar = false;
+        if(estado && tdEstado !== estado) mostrar = false;
+
+        fila.style.display = mostrar ? "" : "none";
+    });
+}
+
+</script>
+
+
+
+
+
+
+
+    <div id="body-vistas">
+       <div id="contenedor-tecnicaturas" class="contenedor-bloque">
+         <!-- Campo de búsqueda de ciclo lectivo -->
+<div class="ciclo-lectivo-container">
+    <form id="form-ciclo-lectivo" class="form-inline navbar-search" onsubmit="return false;">
+        <div class="input-group">
+            <input id="ciclo-lectivo-input" type="text" class="form-control" 
+                   placeholder="Ciclo Lectivo - Cohorte..." aria-label="Search" maxlength="4">
+            <div class="input-group-append">
+                <button class="btn btn-primary" type="button" onclick="filtrarPorCicloLectivo()">
+                    <i class="fas fa-search fa-sm"></i>
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
+
+    <h1 id="vistas">Comisiones, Cursadas y Curso del Cohorte {{ cicloLectivo }}</h1>
+    
+
+    <div class="menu-acciones-filtros">
+        <div class="flitros">
+        <label for="searchNombre">Buscar por Nombre:</label>
+        <input type="text" id="searchNombre" onkeyup="filterTableTecnicatura()" placeholder="Buscar por nombre...">
+        <label for="searchResolucion">Buscar por Resolucion:</label>
+        <input type="text" id="searchResolucion" onkeyup="filterTableTecnicatura()" placeholder="Buscar por resolucion...">
+        </div>
+    </div>
+
+    <!-- TABLA DE TECNICATURAS PARA ACCEDER A COMISIONES -->
+    <table class="tabla_home" id="tablaTecnicaturas">
+        <thead>
+            <tr>
+                <th>Tecnicatura</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for tecnicatura in tecnicaturas %}
+                <tr onclick="showComision({{ tecnicatura.id }})" class="fila-clicable">
+                    <td>{{ tecnicatura.nombre }} — {{ tecnicatura.numeroResolucion }}</td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td>No se encontraron registros</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+</div>
+
+
+
+<!-- FIN DE LA TABLA DE TECNICATURAS-->
+
+<!-- TABLA DE COMISIONES -->
+
+       
+
+   {% for tecnicatura in tecnicaturas %}
+    <div id="contenedor-comisiones-{{ tecnicatura.id }}" class="contenedor-bloque" style="display: none;">
+        
+        <!-- TÍTULO -->
+        <h2 class="titulo-tecnicatura">
+            {{ tecnicatura.nombre }} — Cohorte {{ cicloLectivo }}
+        </h2>
+
+       <!-- MENÚ DE ACCIONES Y FILTROS -->
+<div class="menu-acciones-filtros">
+    <button type="button" onclick="showTecnicaturas()" class="btn btn-secondary">
+        Volver a Tecnicaturas
+    </button>
+    <button onclick="openModal1('{{ tecnicatura.id }}')" class="btn btn-primary">
+        Crear Comisión
+    </button>
+
+    <!-- FILTROS -->
+    <div class="filtros">
+        <label for="filtroAnio_{{tecnicatura.id}}">Año:</label>
+        <input type="number" id="filtroAnio_{{tecnicatura.id}}" placeholder="Ej: 1" oninput="filtrarComisiones({{tecnicatura.id}})">
+
+        <label for="filtroTurno_{{tecnicatura.id}}">Turno:</label>
+        <select id="filtroTurno_{{tecnicatura.id}}" onchange="filtrarComisiones({{tecnicatura.id}})">
+            <option value="">Todos</option>
+            <option value="Mañana">Mañana</option>
+            <option value="Tarde">Tarde</option>
+            <option value="Noche">Noche</option>
+        </select>
+
+        <label for="filtroEstado_{{tecnicatura.id}}">Estado:</label>
+        <select id="filtroEstado_{{tecnicatura.id}}" onchange="filtrarComisiones({{tecnicatura.id}})">
+            <option value="">Todos</option>
+            <option value="Activo">Activo</option>
+            <option value="Inactivo">Inactivo</option>
+        </select>
+    </div>
+</div>
+
+
+        <!-- TABLA DE COMISIONES -->
+        <h3 style="margin-top: 20px;">Comisiones</h3>
+        <table id="tablaComision_{{ tecnicatura.id }}" class="tabla_comision" border="1" width="100%">
+            <thead>
+                <tr>
+                    <th>Año</th>
+                    <th>Comisión</th>
+                    <th>Estado</th>
+                    <th>Turno</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% set comisionesFiltradas = tecnicatura.comision|filter(c => c.cicloLectivo == cicloLectivo) %}
+                {% set comisionesOrdenadas = comisionesFiltradas|sort((a, b) => a.anio <=> b.anio) %}
+
+                {% if comisionesOrdenadas is not empty %}
+                    {% for comision in comisionesOrdenadas %}
+                        <tr class="fila-clicable" onclick="showCursada({{ comision.id }}, {{ tecnicatura.id }})">
+                            <td>{{ comision.anio }}</td>
+                            <td>{{ comision.comision }}</td>
+                            <td>{{ comision.estado ? 'Activo' : 'Inactivo' }}</td>
+                            <td>{{ comision.turno }}</td>
+                            <td>
+                                <button onclick="event.stopPropagation(); openModal11({{ comision.id }}, {{ tecnicatura.id }})" class="btn btn-sm btn-outline-info">
+                                    Editar
+                                </button>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="5" style="text-align: center;">No hay comisiones registradas para el ciclo {{ cicloLectivo }}</td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+{% endfor %}
+
+<!-- FIN TABALA COMISIONES -->
+
+<!-- DENTRO DE UNA COMISION DE LA TECNICATURA MUESTRA:
+ TABLA DE CURSOS, CON SUS ASIGNATURAS, SUS CUPOF Y SUS HORARIOS. CURSADAxDOCENTE SE MUESTRA AQUI
+ -->
+{% for tecnicatura in tecnicaturas %}
+    {% for comision in tecnicatura.comision %}
+        <div id="contenedorCursada_{{ comision.id }}_{{ tecnicatura.id }}" style="display:none;">
+                    <!-- TÍTULO -->
+            <h2 class="titulo-tecnicatura">
+                {{ tecnicatura.nombre }} — Comisión {{ comision.comision }} — Cohorte {{ cicloLectivo }}
+            </h2>
+
+            <!-- MENÚ DE ACCIONES Y FILTROS -->
+            <div class="menu-acciones-filtros">
+                <button type="button" onclick="showComision({{ tecnicatura.id }})" class="btn btn-secondary">
+                    Volver a Comisiones
+                </button>
+                <button onclick="openModal3( {{ tecnicatura.id }},{{ comision.id }})" class="btn btn-primary">
+                    Crear Curso
+                </button>
+
+                <!-- FILTROS -->
+                <div class="filtros">
+                    <label for="filtroAsignatura_{{ comision.id }}_{{ tecnicatura.id }}">Buscar por Asignatura:</label>
+                    <input type="text" id="filtroAsignatura_{{ comision.id }}_{{ tecnicatura.id }}" 
+                    oninput="filtrarCursosGlobal(this.id, 'tablaCurso_{{ comision.id }}_{{ tecnicatura.id }}')" 
+                    placeholder="Buscar por asignatura, CUPOF o docente...">
+                </div>
+            </div>
+            
+         <table id="tablaCurso_{{ comision.id }}_{{ tecnicatura.id }}" class="tabla_comision" border="1" width="100%">
+    <thead>
+        <tr>
+            <th>Asignatura</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for curso in comision.cursos %}
+            <tr class="fila-clicable" 
+                data-comision="{{ comision.id }}" 
+                data-tecnicatura="{{ tecnicatura.id }}" 
+                data-asignatura="{{ curso.asignatura.id }}" 
+                data-curso="{{ curso.id }}" 
+                style="cursor:pointer;"
+                onclick="showCursoCursada({{ comision.id }}, {{ tecnicatura.id }}, {{ curso.asignatura.id }}, {{ curso.id }})">
+                <td>
+                    {{ curso.asignatura.nombre }} — {{ curso.cupof }}
+                    <button class="btn btn-sm btn-outline-info" style="float:right;"
+                        onclick="event.stopPropagation(); openModalDetallesCurso({
+                            id: {{ curso.id }},
+                            asignatura: '{{ curso.asignatura.nombre }}',
+                            CUPOF: '{{ curso.cupof }}',
+                            horarios: [
+                                {% for h in curso.horarios %}
+                                    { dia: '{{ h.dia }}', horarioInicio: '{{ h.horarioInicio }}', horarioFin: '{{ h.horarioFin }}' }{{ not loop.last ? ',' : '' }}
+                                {% endfor %}
+                            ],
+                            docentes: [
+                                {% for d in curso.cursadaDocentes %}
+                                    {% if d.revista and d.revista.docente and d.revista.docente.persona %}
+                                        '{{ d.revista.docente.persona.apellido }}, {{ d.revista.docente.persona.nombre }}'
+                                    {% else %}
+                                        'Sin docente asignado'
+                                    {% endif %}
+                                    {{ not loop.last ? ',' : '' }}
+                                {% endfor %}
+                            ]
+                        })">
+                        Ver detalles
+                    </button>
+                </td>
+            </tr>
+        {% else %}
+            <tr>
+                <td style="text-align:center;">No hay cursos para esta comisión</td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+        </div>
+    {% endfor %}
+{% endfor %}
+
+
+<!-- Modal de Detalles de Curso -->
+<div id="modalDetallesCurso" class="modal" style="display:none;">
+    <div class="modal-content">
+        <span class="modal-close" onclick="cerrarModalDetalles()">&times;</span>
+        <div id="modalDetallesBody">
+            <!-- Contenido dinámico se cargará aquí -->
+        </div>
+    </div>
+</div>
+
+<script>
+   function openModalDetallesCurso(curso) {
+    const modalBody = `
+        <h3>${curso.asignatura}</h3>
+        <p><strong>CUPOF:</strong> ${curso.CUPOF}</p>
+
+        <div class="lista">
+            <h4>Horarios:</h4>
+            <ul id="listaHorarios">
+                ${curso.horarios.map(h => `<li>${h.dia}: ${h.horarioInicio} - ${h.horarioFin}</li>`).join('')}
+            </ul>
+            <button class="btn btn-sm btn-outline-success boton-acciones" onclick="agregarHorario(${curso.id})">
+                Añadir Horario
+            </button>
+        </div>
+
+        <div class="lista">
+            <h4>Docentes:</h4>
+            <ul id="listaDocentes">
+                ${curso.docentes.map(d => `<li>${d}</li>`).join('')}
+            </ul>
+            <button class="btn btn-sm btn-outline-success boton-acciones" onclick="agregarDocente(${curso.id})">
+                Añadir Docente
+            </button>
+        </div>
+
+        <button class="btn btn-primary" onclick="editarCurso(${curso.id})">Editar Curso</button>
+    `;
+
+    document.getElementById('modalDetallesBody').innerHTML = modalBody;
+    document.getElementById('modalDetallesCurso').style.display = 'flex';
+}
+
+function cerrarModalDetalles() {
+    document.getElementById('modalDetallesCurso').style.display = 'none';
+}
+
+//Reutiliza el modal existente para agregar horario
+function agregarHorario(cursoId) {
+    // Simplemente llamamos a tu función de apertura del modal
+    openModalHorario(cursoId);
+}
+
+
+function agregarDocente(cursoId) {
+    openModal4(cursoId);
+}
+
+function editarCurso(cursoId) {
+    alert(`Abrir modal para editar curso ${cursoId}`);
+}
+
+
+   function filtrarCursosGlobal(inputId, tablaId) {
+    const filtro = document.getElementById(inputId).value.toLowerCase();
+    const tabla = document.querySelector(`#${tablaId} tbody`);
+    const filas = tabla.querySelectorAll('tr');
+
+    filas.forEach(fila => {
+        const celda = fila.cells[0];
+        if (!celda) return;
+
+        // Tomamos todo el contenido de la celda (asignatura + CUPOF + docentes)
+        const contenido = celda.textContent.toLowerCase();
+        fila.style.display = contenido.includes(filtro) ? '' : 'none';
+    });
+}
+
+function filtrarCursadasGlobal(inputId, tablaId) {
+    const filtro = document.getElementById(inputId).value.toLowerCase();
+    const tabla = document.querySelector(`#${tablaId} tbody`);
+    const filas = tabla.querySelectorAll('tr');
+
+    filas.forEach(fila => {
+        const celda = fila.cells[0];
+        if (!celda) return;
+
+        // Tomamos todo el contenido de la celda (asignatura + CUPOF + docentes)
+        const contenido = celda.textContent.toLowerCase();
+        fila.style.display = contenido.includes(filtro) ? '' : 'none';
+    });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    const filasCurso = document.querySelectorAll('.fila-curso');
+
+    filasCurso.forEach(fila => {
+        fila.addEventListener('click', () => {
+            const comisionId = fila.dataset.comision;
+            const tecnicaturaId = fila.dataset.tecnicatura;
+            const asignaturaId = fila.dataset.asignatura;
+            const cursoId = fila.dataset.curso;
+
+            // Ocultar todas las tablas de cursos/cursadas
+            document.querySelectorAll('.contenedor-curso').forEach(div => div.style.display = 'none');
+
+            // Mostrar la tabla de cursadas correspondiente
+            const contenedor = document.getElementById(`contenedorCursoCursada_${comisionId}_${tecnicaturaId}_${asignaturaId}_${cursoId}`);
+            if (contenedor) contenedor.style.display = 'block';
+        });
+    });
+});
+
+</script>
+<!-- FIN DE TABLA CURSADA-->
+
+<!-- TABLA QUE MUESTRA LOS ALUMNOS QUE HAY EN LA CURSADA (CUPOF) SUS NOTAS Y TODO -->
+{% for tecnicatura in tecnicaturas %}
+    {% set comisionesFiltradas = tecnicatura.comision|filter(c => c.cicloLectivo == cicloLectivo) %}
+    {% set comisionesOrdenadas = comisionesFiltradas|sort((a, b) => a.anio <=> b.anio) %}
+
+    {% for comision in comisionesOrdenadas %}
+        {% for curso in cursos %}
+            {% if curso.comision.id == comision.id and curso.comision.tecnicatura.id == tecnicatura.id %}
+                <div class="contenedor-curso contenedor-curso-cursada" 
+                     id="contenedorCursoCursada_{{ comision.id }}_{{ tecnicatura.id }}_{{ curso.asignatura.id }}_{{ curso.id }}" 
+                     data-tecnicatura="{{ tecnicatura.id }}"
+                     style="display: none;">
+
+                    <!-- TÍTULO -->
+                    <h2 class="titulo-tecnicatura">
+                        {{ curso.asignatura.nombre }} — {{ curso.cupof ?? 'No definido' }}
+                    </h2>
+
+                    <!-- MENÚ DE ACCIONES Y FILTROS -->
+                    <div class="menu-acciones-filtros">
+                        <button type="button" 
+                                onclick="hideCursoCursada({{ comision.id }}, {{ tecnicatura.id }})" 
+                                class="btn btn-secondary">
+                            Volver a Cursadas
+                        </button>
+
+                        <button type="button" 
+                                onclick="openModal2({{ tecnicatura.id }}, {{ comision.id }}, {{ curso.id }}, '{{ curso.asignatura.nombre|e('js') }}', '{{ comision.comision|e('js') }}', '{{ curso.cupof|e('js') }}')"
+                                class="btn btn-primary">
+                            Inscribir estudiantes
+                        </button>
+
+                        <!-- FILTRO DE ALUMNOS -->
+                        <div class="filtros">
+                            <label for="filtroAlumno_{{ comision.id }}_{{ tecnicatura.id }}_{{ curso.id }}">Buscar por estudiante:</label>
+                            <input type="text" id="filtroAlumno_{{ comision.id }}_{{ tecnicatura.id }}_{{ curso.id }}" 
+                                   oninput="filtrarCursadasGlobal(this.id, 'tablaCursoCursada_{{ comision.id }}_{{ tecnicatura.id }}_{{ curso.asignatura.id }}_{{ curso.id }}')" 
+                                   placeholder="Nombre y apellido">
+                        </div>
+                    </div>
+
+                    <!-- TABLA DE CURSADAS -->
+                    <table id="tablaCursoCursada_{{ comision.id }}_{{ tecnicatura.id }}_{{ curso.asignatura.id }}_{{ curso.id }}" 
+                        class="tabla_comision" border="1">
+                        <thead>
+                            {# Docente activo #}
+                            <tr class="encabezado-docente">
+                                <th colspan="{{ 4 + curso.evaluacions|length }}">
+                                    {% set docenteActivo = curso.cursadaDocentes|filter(cd => not cd.licencia)|first %}
+                                    Docente activo: 
+                                    {% if docenteActivo and docenteActivo.revista and docenteActivo.revista.docente and docenteActivo.revista.docente.persona %}
+                                        {{ docenteActivo.revista.docente.persona.apellido }}, {{ docenteActivo.revista.docente.persona.nombre }}
+                                        (Desde: {{ docenteActivo.revista.toma|date('d/m/Y') }})
+                                    {% else %}
+                                        <span class="text-danger">Sin docente activo</span>
+                                    {% endif %}
+                                </th>
+                            </tr>
+
+                            {# Encabezado dinámico de evaluaciones #}
+                            <tr>
+                                <th>Estudiante</th>
+                                {% for evaluacion in curso.evaluacions %}
+                                    <th>{{ evaluacion.tipo }}<br>{{ evaluacion.fecha|date('d/m/Y') }}</th>
+                                {% endfor %}
+                                <th>Condición</th>
+                                <th>Modalidad / Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for cursada in curso.cursadas %}
+                                {% if cursada.curso.comision.cicloLectivo == curso.comision.cicloLectivo %}
+                                    <tr>
+                                        <td>{{ cursada.alumno }}</td>
+
+                                        {% for evaluacion in curso.evaluacions %}
+                                            {% set nota = evaluacion.notas|filter(n => n.cursada.id == cursada.id)|first %}
+                                            <td>{{ nota ? nota.calificacion : '—' }}</td>
+                                        {% endfor %}
+
+                                        <td>{{ cursada.condicion }}</td>
+                                        <td>{{ cursada.modalidad ?? '—' }} / {{ cursada.estado ?? '—' }}</td>
+                                        <td>
+                                            <button class="btn btn-sm btn-outline-info" 
+                                                    onclick="openModal21({{ cursada.id }}, {{ curso.id }})">
+                                                Editar
+                                            </button>
+                                        </td>
+                                    </tr>
+                                {% endif %}
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% endif %}
+        {% endfor %}
+    {% endfor %}
+{% endfor %}
+
+
+
+
+
+
+        <!-- Modal1  para crear comisiones-->
+        <div id="Modal1" class="modal" style="display: none;"> 
+            <div class="modal-content">
+                <span class="close" onclick="closeModal1()">&times;</span>
+                <div id="modalBody-1" class="submodal"></div>
+            </div>
+        </div>
+
+        <!-- Modal11  para editar comisiones-->
+        <div id="Modal11" class="modal" style="display: none;"> 
+            <div class="modal-content">
+                <span class="close" onclick="closeModal11()">&times;</span>
+                <div id="modalBody-11" class="submodal"></div>
+            </div>
+        </div>
+
+        <!-- Modal2 para crear cursadas!!!-->
+        <div id="Modal2" class="modal" style="display: none;">
+    <div class="modal-content">
+        <div id="modal-cursadas">
+
+            <!--  TÍTULO del modal (se llena dinámicamente) -->
+           <h3 id="modalTitleCurso" style="text-align: center; margin-top: 15px;"></h3>
+
+            <!--  Contenido dinámico + botón cerrar -->
+            <div class="modal-content2">
+                <span class="close" onclick="closeModal2()">&times;</span>
+                <div id="modalBody-2" class="submodal"></div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+        <!-- Modal21 para editar cursada!!!-->
+        <div id="Modal21" class="modal" style="display: none;">
+            <div class="modal-content">
+                <div class="modal-content21">
+                    <span class="close" onclick="closeModal21()">&times;</span>
+                    <div id="modalBody-21" class="submodal"></div>
+                </div>
+            </div>    
+        </div>
+
+        <!-- Modal3  para crear cursos!!!!-->
+        <div id="Modal3" class="modal" style="display: none;">
+            <div class="modal-content">
+                <div class="modal-content3">
+                    <span class="close" onclick="closeModal3()">&times;</span>
+                    <div id="modalBody-3" class="submodal"></div>
+                </div>
+            </div>    
+        </div>
+
+        <!-- Modal31  para editar cursos!!!!-->
+        <div id="Modal31" class="modal" style="display: none;">
+            <div class="modal-content">
+                <div class="modal-content31">
+                    <span class="close" onclick="closeModal31()">&times;</span>
+                    <div id="modalBody-31" class="submodal"></div>
+                </div>
+            </div>    
+        </div>
+
+        <!-- Modal4  para crear cursada docente!!!!-->
+        <div id="Modal4" class="modal" style="display: none;">
+            <div class="modal-content">
+                <div class="modal-content4">
+                    <span class="close" onclick="closeModal4()">&times;</span>
+                    <div id="modalBody-4" class="submodal"></div>
+                </div>
+            </div>    
+        </div>
+
+        <!-- Modal41  para editar cursada docente!!!!-->
+        <div id="Modal41" class="modal" style="display: none;">
+            <div class="modal-content">
+                <div class="modal-content41">
+                    <span class="close" onclick="closeModal41()">&times;</span>
+                    <div id="modalBody-41" class="submodal"></div>
+                </div>
+            </div>    
+        </div>
+                    <!-- ModalHorario para cargar horarios -->
+            <div id="ModalHorario" class="modal" style="display: none;">
+                <div class="modal-content">
+                    <div class="modal-content-horario">
+                        <span class="close" onclick="closeModalHorario()">&times;</span>
+                        <div id="modalBodyHorario" class="submodal"></div>
+                    </div>
+                </div>    
+            </div>
+            <!-- Modal Editar Horario -->
+            <div id="ModalEditHorario" class="modal" style="display:none;">
+                <div class="modal-content">
+                    <span class="close" onclick="closeModalEditHorario()">&times;</span>
+                    <div id="modalBodyEditHorario"class="submodal">
+                        <!-- Aquí se cargará el formulario AJAX -->
+                    </div>
+                </div>
+            </div>
+
+
+
+
+       
+
+    </div>
+{% endblock %}

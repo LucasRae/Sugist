@@ -1,0 +1,4 @@
+<form method="post" action="{{ path('app_rol_delete', {'id': rol.id}) }}" onsubmit="return confirm('Confirmar Eliminación');">
+    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ rol.id) }}">
+    <button class="button">Eliminar</button>
+</form>

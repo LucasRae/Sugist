@@ -1,0 +1,33 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}
+    Edición de Datos
+{% endblock %}
+
+{% block body %}
+<div style="max-width: 600px; margin: 0 auto;">
+
+    {# Formulario ExamenAlumno #}
+    {% if form_examen_alumno is defined %}
+        <h2 style="text-align: center;">Editar Examen de Alumno</h2>
+        {{ form_start(form_examen_alumno) }}
+            {{ form_widget(form_examen_alumno) }}
+            <div style="text-align: center;">
+                <button type="submit" name="guardar_alumno" class="btn btn-primary">Guardar cambios</button>
+            </div>
+        {{ form_end(form_examen_alumno) }}
+    {% endif %}
+
+    {# Formulario ExamenFinal #}
+    {% if form_examen_final is defined %}
+        <h2 style="text-align: center;">Editar Mesa de Final</h2>
+        {{ form_start(form_examen_final) }}
+            {{ form_widget(form_examen_final) }}
+            <div style="text-align: center;">
+                <button type="submit" name="guardar_final" class="btn btn-success">Guardar mesa</button>
+            </div>
+        {{ form_end(form_examen_final) }}
+    {% endif %}
+
+</div>
+{% endblock %}

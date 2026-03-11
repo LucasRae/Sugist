@@ -1,0 +1,55 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Listado de Exámenes Finales{% endblock %}
+
+{% block body %}
+    <h1>Listado de Exámenes Finales</h1>
+
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Fecha y Hora</th>
+                <th>Modalidad Mesa</th>
+                <th>Curso</th>
+                <th>Asignatura</th>
+                <th>Comisión</th>
+                <th>Presidente</th>
+                <th>Vocal 1</th>
+                <th>Vocal 2</th>
+                <th>Tomo</th>
+                <th>Folio</th>
+                <th>Condición</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for examen_final in examen_finals %}
+            <tr>
+                <td>{{ examen_final.id }}</td>
+                <td>{{ examen_final.fecha ? examen_final.fecha|date('Y-m-d H:i') : 'Sin fecha' }}</td>
+                <td>{{ examen_final.modalidadMesa ?: 'No asignada' }}</td>
+                <td>{{ examen_final.curso ?: 'Sin curso' }}</td>
+                <td>{{ examen_final.curso and examen_final.curso.asignatura ? examen_final.curso.asignatura.nombre : 'Sin asignatura' }}</td>
+                <td>{{ examen_final.curso and examen_final.curso.comision ? examen_final.curso.comision : 'Sin comisión' }}</td>
+                <td>{{ examen_final.presidente ? examen_final.presidente.persona : 'Sin presidente' }}</td>
+                <td>{{ examen_final.Vocal1 ? examen_final.Vocal1.persona : 'Sin vocal 1' }}</td>
+                <td>{{ examen_final.Vocal2 ? examen_final.Vocal2.persona : 'Sin vocal 2' }}</td>
+                <td>{{ examen_final.tomo ?: 'No asignado' }}</td>
+                <td>{{ examen_final.folio ?: 'No asignado' }}</td>
+                <td>{{ examen_final.condicion ?: 'No asignada' }}</td>
+                <td>
+                    <a href="{{ path('app_examen_final_show', {'id': examen_final.id}) }}">Mostrar</a> |
+                    <a href="{{ path('app_examen_final_edit', {'id': examen_final.id}) }}">Editar</a>
+                </td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="13">No se encontraron registros</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <a href="{{ path('app_examen_final_new') }}" class="btn btn-primary mt-3">Crear Nuevo Examen Final</a>
+{% endblock %}

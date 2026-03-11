@@ -1,0 +1,13 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Edit TipoEvaluacion{% endblock %}
+
+{% block body %}
+    <h1>Edit TipoEvaluacion</h1>
+
+    {{ include('tipo_evaluacion/_form.html.twig', {'button_label': 'Update'}) }}
+
+    <a href="{{ path('app_tipo_evaluacion_index') }}">back to list</a>
+
+    {{ include('tipo_evaluacion/_delete_form.html.twig') }}
+{% endblock %}

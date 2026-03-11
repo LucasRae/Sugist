@@ -1,0 +1,43 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}ClaseHorario index{% endblock %}
+
+{% block body %}
+    <h1>ClaseHorario index</h1>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Id</th>
+                <th>Fecha</th>
+                <th>Hora_inicio_custom</th>
+                <th>Hora_fin_custom</th>
+                <th>Tipo</th>
+                <th>Observacion</th>
+                <th>actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for clase_horario in clase_horarios %}
+            <tr>
+                <td>{{ clase_horario.id }}</td>
+                <td>{{ clase_horario.fecha ? clase_horario.fecha|date('Y-m-d H:i:s') : '' }}</td>
+                <td>{{ clase_horario.horaInicioCustom ? clase_horario.horaInicioCustom|date('Y-m-d H:i:s') : '' }}</td>
+                <td>{{ clase_horario.horaFinCustom ? clase_horario.horaFinCustom|date('Y-m-d H:i:s') : '' }}</td>
+                <td>{{ clase_horario.tipo ? 'Yes' : 'No' }}</td>
+                <td>{{ clase_horario.observacion }}</td>
+                <td>
+                    <a href="{{ path('app_clase_horario_show', {'id': clase_horario.id}) }}">show</a>
+                    <a href="{{ path('app_clase_horario_edit', {'id': clase_horario.id}) }}">edit</a>
+                </td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="7">no records found</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <a href="{{ path('app_clase_horario_new') }}">Create new</a>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}TipoEvaluacion{% endblock %}
+
+{% block body %}
+    <h1>TipoEvaluacion</h1>
+
+    <table class="table">
+        <tbody>
+            <tr>
+                <th>Id</th>
+                <td>{{ tipo_evaluacion.id }}</td>
+            </tr>
+            <tr>
+                <th>Descripcion</th>
+                <td>{{ tipo_evaluacion.descripcion }}</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <a href="{{ path('app_tipo_evaluacion_index') }}">back to list</a>
+
+    <a href="{{ path('app_tipo_evaluacion_edit', {'id': tipo_evaluacion.id}) }}">edit</a>
+
+    {{ include('tipo_evaluacion/_delete_form.html.twig') }}
+{% endblock %}

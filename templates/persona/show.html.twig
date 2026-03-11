@@ -1,0 +1,79 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Persona{% endblock %}
+
+{% block stylesheets %}
+  {{ parent() }}
+  <link rel="stylesheet" href="{{ asset('css/recursos_humanos.css') }}">
+{% endblock %}
+
+{% block body %}
+
+ <div id="body-vistas">
+        <div id="menuRecursosHumanos"> 
+
+    <h1 id="dynamicTitle">Mostrando Datos de la Persona</h1>
+
+    <table class="tabla_home" id="tablaTecnicaturas" border="1">
+        <tbody>
+            <tr>
+                <th>Nombre</th>
+                <td>{{ persona.nombre }}</td>
+            </tr>
+            <tr>
+                <th>Apellido</th>
+                <td>{{ persona.apellido }}</td>
+            </tr>
+            <tr>
+                <th>Fecha De Nacimiento</th>
+                <td>{{ persona.fechaNacimiento ? persona.fechaNacimiento|date('Y-m-d') : '' }}</td>
+            </tr>
+            <tr>
+                <th>Dni/Pasaporte</th>
+                <td>{{ persona.dniPasaporte }}</td>
+            </tr>
+            <tr>
+                <th>Género</th>
+                <td>{{ persona.genero }}</td>
+            </tr>
+            <tr>
+                <th>E-;ail</th>
+                <td>{{ persona.email }}</td>
+            </tr>
+            <tr>
+                <th>Teléfono</th>
+                <td>{{ persona.telefono }}</td>
+            </tr>
+            <tr>
+                <th>Partido</th>
+                <td>{{ persona.partido }}</td>
+            </tr>
+            <tr>
+                <th>Calle</th>
+                <td>{{ persona.calle }}</td>
+            </tr>
+            <tr>
+                <th>Número</th>
+                <td>{{ persona.numero }}</td>
+            </tr>
+            <tr>
+                <th>Piso</th>
+                <td>{{ persona.piso }}</td>
+            </tr>
+            <tr>
+                <th>Departamento</th>
+                <td>{{ persona.departamento }}</td>
+            </tr>
+            <tr>
+                <th>Pasillo</th>
+                <td>{{ persona.pasillo }}</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <a href="{{ path('app_persona_index') }}" class="button">Regresar</a>
+
+    <a href="{{ path('app_persona_edit', {'id': persona.id}) }}" class="button">Editar</a>
+
+    {{ include('persona/_delete_form.html.twig') }}
+{% endblock %}

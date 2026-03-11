@@ -1,0 +1,31 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Rol{% endblock %}
+
+{% block stylesheets %}
+  {{ parent() }}
+  <link rel="stylesheet" href="{{ asset('css/recursos_humanos.css') }}">
+{% endblock %}
+
+{% block body %}
+
+ <div id="body-vistas">
+        <div id="menuRecursosHumanos"> 
+
+    <h1 id="dynamicTitle">Mostrando Datos del Rol</h1>
+
+    <table class="tabla_home" id="tablaTecnicaturas" border="1">
+        <tbody>
+            <tr>
+                <th>Nombre</th>
+                <td>{{ rol.nombre }}</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <a href="{{ path('app_rol_index') }}" class="button">Regresar</a>
+
+    <a href="{{ path('app_rol_edit', {'id': rol.id}) }}" class="button">Editar</a>
+
+    {{ include('rol/_delete_form.html.twig') }}
+{% endblock %}

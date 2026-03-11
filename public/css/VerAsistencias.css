@@ -1,0 +1,367 @@
+/* ===== ESPACIADO GENERAL DE LA PÁGINA ===== */
+
+h1 {
+    margin-bottom: 35px !important;
+    /* Más espacio después del título */
+    font-size: 2.2rem !important;
+    text-align: center;
+}
+
+/* ===== TABLA PRINCIPAL MÁS ESPACIOSA ===== */
+.tablillacursada {
+width: 100%;
+    border-collapse: collapse;
+margin: 25px auto;
+    /* Más margen superior e inferior */
+    background-color: #ffffff;
+box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    /* Sombra más pronunciada */
+    text-align: center;
+font-size: 15px;
+    /* Texto un poco más grande */
+}
+
+.tablillacursada th,
+.tablillacursada td {
+padding: 15px 12px;
+    /* Más padding vertical */
+    border: 1px solid #ddd;
+    vertical-align: middle;
+}
+
+.tablillacursada thead th {
+background-color: #4e73df;
+    color: white;
+    font-weight: bold;
+    text-transform: uppercase;
+font-size: 13px;
+    letter-spacing: 0.5px;
+    /* Espaciado entre letras */
+}
+
+.tablillacursada tbody tr {
+    height: 55px;
+    /* Altura fija para las filas */
+}
+
+.tablillacursada tbody tr:nth-child(even) {
+background-color: #f8f9fc;
+}
+
+.tablillacursada tbody tr:hover {
+background-color: #e6f0ff;
+transform: scale(1.002);
+    /* Sutil efecto de hover */
+    transition: all 0.2s ease;
+}
+
+/* ===== NAVEGACIÓN DE MÓDULOS MÁS ESPACIOSA ===== */
+.navegacion-modulos {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 30px 0;
+    /* Más margen */
+    padding: 18px 25px;
+    /* Más padding */
+    background-color: #f8f9fa;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.navegacion-modulos button {
+    padding: 12px 25px;
+    /* Botones más grandes */
+    border: 1px solid #007bff;
+    background-color: #007bff;
+    color: white;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.navegacion-modulos button:hover:not(:disabled) {
+    background-color: #0056b3;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 123, 255, 0.3);
+}
+
+.navegacion-modulos button:disabled {
+    background-color: #6c757d;
+    border-color: #6c757d;
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.info-paginacion {
+    font-weight: bold;
+color: #495057;
+    font-size: 15px;
+    background-color: white;
+    padding: 8px 16px;
+    border-radius: 6px;
+    border: 1px solid #e9ecef;
+}
+
+/* ===== CONTENEDOR DE TABLA MÁS ESPACIOSO ===== */
+.tabla-container {
+    overflow-x: auto;
+    max-width: 100%;
+    margin: 25px 0;
+    /* Más espacio arriba y abajo */
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+}
+
+#tablaAsistencias {
+    min-width: 100%;
+    table-layout: auto;
+}
+
+#tablaAsistencias th,
+#tablaAsistencias td {
+    min-width: 90px;
+    /* Un poco más ancho */
+    text-align: center;
+    padding: 12px 8px;
+    /* Más padding */
+}
+
+/* ===== FILTROS MÁS ESPACIOSOS ===== */
+.filtros-container {
+    display: flex;
+flex-wrap: wrap;
+align-items: stretch;
+    gap: 25px;
+    /* Más espacio entre elementos */
+    margin: 30px 0;
+    /* Más margen superior e inferior */
+    padding: 25px;
+    background-color: #f8f9fa;
+    border-radius: 12px;
+    border: 1px solid #e9ecef;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.filtro-grupo {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    /* Más espacio entre label e input */
+    align-items: flex-start;
+    min-width: 180px;
+    /* Más ancho mínimo */
+}
+
+.filtro-grupo label {
+    font-size: 15px;
+    /* Label más grande */
+    font-weight: bold;
+    color: #222;
+    margin-bottom: 6px;
+    align-self: flex-start;
+}
+
+/* ===== INPUTS MÁS GRANDES ===== */
+.select-mes,
+#inputFecha {
+    height: 48px;
+    /* Más alto */
+    line-height: 48px;
+    padding: 0 16px;
+    /* Más padding horizontal */
+    font-size: 15px;
+    border: 2px solid #ddd;
+    /* Border más grueso */
+    border-radius: 10px;
+    background-color: #fff;
+    color: #333;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    transition: all 0.25s ease-in-out;
+    min-width: 200px;
+    /* Ancho mínimo */
+}
+
+.select-mes:focus,
+#inputFecha:focus {
+    outline: none;
+    border-color: #4e73df;
+    box-shadow: 0 0 0 3px rgba(78, 115, 223, 0.1);
+    transform: translateY(-1px);
+}
+
+.select-mes:hover,
+#inputFecha:hover {
+    border-color: #007bff;
+    box-shadow: 0 4px 8px rgba(0, 123, 255, 0.15);
+}
+
+/* ===== BOTONES MÁS GRANDES ===== */
+.filtro-botones {
+    display: flex;
+gap: 18px;
+    /* Más espacio entre botones */
+    align-items: flex-end;
+}
+
+.filtro-botones button {
+    height: 52px;
+    /* Más alto */
+    padding: 0 30px;
+    /* Más padding horizontal */
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    /* Texto más grande */
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+    min-width: 140px;
+    /* Ancho mínimo */
+}
+
+#btnFiltrar {
+    background-color: #4e73df;
+    color: #fff;
+}
+
+#btnFiltrar:hover {
+    background-color: #3759c7;
+    transform: translateY(-3px);
+    box-shadow: 0 6px 15px rgba(78, 115, 223, 0.3);
+}
+
+#btnLimpiar {
+    background-color: #6c757d;
+    color: #fff;
+}
+
+#btnLimpiar:hover {
+    background-color: #565e64;
+    transform: translateY(-3px);
+    box-shadow: 0 6px 15px rgba(108, 117, 125, 0.3);
+}
+
+/* ===== BOTONES PRINCIPALES MÁS GRANDES ===== */
+.botonNormal {
+    height: 52px;
+    padding: 0 30px;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+    margin: 15px 10px;
+    /* Más espacio alrededor */
+    min-width: 150px;
+}
+
+.botonNormal.azul {
+    background-color: #4e73df !important;
+    color: #fff !important;
+}
+
+.botonNormal.azul:hover {
+    background-color: #3759c7 !important;
+    transform: translateY(-3px) !important;
+    box-shadow: 0 6px 15px rgba(78, 115, 223, 0.3) !important;
+}
+
+.botonNormal.gris {
+    background-color: #6c757d !important;
+    color: #fff !important;
+}
+
+.botonNormal.gris:hover {
+    background-color: #565e64 !important;
+    transform: translateY(-3px) !important;
+    box-shadow: 0 6px 15px rgba(108, 117, 125, 0.3) !important;
+}
+
+/* ===== CUADRO DE REFERENCIAS MÁS ESPACIOSO Y CENTRADO ===== */
+/* ===== Cuadro de referencias de asistencia ===== */
+.cuadro-referencias-horizontal {
+    position: fixed;
+    top: 40px;
+        left: 50%;
+        transform: translate(-50%, 0);
+    background-color: #ffffff;
+    border: 2px solid #4e73df;
+    border-radius: 10px;
+    padding: 12px 22px;
+        font-size: 15px;
+    color: #333;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.13);
+    white-space: nowrap;
+    z-index: 1000;
+    display: flex;
+        justify-content: center;
+        align-items: center;
+}
+
+.cuadro-referencias-horizontal span {
+    margin: 0 10px;
+}
+
+/* ===== INFO RESULTADOS MÁS ESPACIOSA ===== */
+.info-resultados {
+    margin: 20px 0;
+    padding: 15px 20px;
+    background-color: #e7f3ff;
+    border: 1px solid #b3d9ff;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 500;
+    color: #0066cc;
+    text-align: center;
+}
+
+/* ===== SELECT DENTRO DE LAS CELDAS ===== */
+.tablillacursada select {
+    padding: 8px 12px;
+    font-size: 14px;
+    border: 2px solid #4e73df;
+    border-radius: 6px;
+    background-color: #ffffff;
+    color: #333;
+    outline: none;
+    box-shadow: 0 2px 8px rgba(78, 115, 223, 0.2);
+    transition: all 0.2s ease-in-out;
+    width: 100%;
+    max-width: 80px;
+    box-sizing: border-box;
+}
+
+.tablillacursada select:focus {
+    border-color: #2653d4;
+    box-shadow: 0 0 0 3px rgba(78, 115, 223, 0.1);
+}
+
+/* ===== TEXTAREA PARA OBSERVACIONES ===== */
+.tablillacursada textarea {
+    width: 100%;
+    height: 50px !important;
+    /* Más alto */
+    font-size: 12px;
+    resize: none;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    padding: 6px 8px;
+    box-sizing: border-box;
+}
+
+/* ===== CELDAS MODIFICADAS MÁS VISIBLES ===== */
+.tablillacursada td.modificado {
+    font-weight: bold !important;
+    background-color: #fff3cd !important;
+    color: #856404 !important;
+    border: 2px solid #ffeaa7 !important;
+    box-shadow: 0 2px 6px rgba(255, 193, 7, 0.3) !important;
+}
+

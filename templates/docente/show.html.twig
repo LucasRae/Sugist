@@ -1,0 +1,40 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Docente{% endblock %}
+
+{% block stylesheets %}
+  {{ parent() }}
+  <link rel="stylesheet" href="{{ asset('css/recursos_humanos.css') }}">
+{% endblock %}
+
+{% block body %}
+
+ <div id="body-vistas">
+        <div id="menuRecursosHumanos"> 
+
+    <h1 id="dynamicTitle">Mostrando Datos del Docente</h1>
+
+    <table class="tabla_home" id="tablaTecnicaturas" border="1">
+        <tbody>
+            <tr>
+                <th>Nombre</th>
+                <td>{{ docente.persona.nombre}}    </td>
+            </tr>
+        
+            <tr>
+                <th>Apellido</th>
+                <td>{{ docente.persona.apellido}}    </td>
+            </tr>
+            <tr>
+                <th>Foja</th>
+                <td>{{ docente.foja }}</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <a href="{{ path('app_docente_index') }}" class="button">Regresar</a>
+
+    <a href="{{ path('app_docente_edit', {'id': docente.id}) }}"class="button">Editar</a>
+
+    {{ include('docente/_delete_form.html.twig') }}
+{% endblock %}

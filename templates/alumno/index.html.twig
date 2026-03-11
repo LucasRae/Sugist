@@ -1,0 +1,49 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Índice de Estudiantes{% endblock %}
+
+{% block stylesheets %}
+  {{ parent() }}
+  <link rel="stylesheet" href="{{ asset('css/recursos_humanos.css') }}">
+{% endblock %}
+
+{% block body %}
+    <div id="body-vistas">
+        <div id="menuRecursosHumanos"> 
+        <h1 id="dynamicTitle">Listado de Estudiantes</h1>
+        {#<div> <a href="{{ path('app_alumno_new') }}" class="button"> Crear Nuevo Estudiante </a> </div>#}
+
+        <table class="tabla_home" id="tablaTecnicaturas" border="1">
+        <thead>
+            <tr>
+                <th>Nombre</th>
+                <th>Apellido</th>
+                <th>Título Secundaria</th>
+                <th>Escuela Secundaria</th>
+                <th>Año de Egreso</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for alumno in alumnos %}
+            <tr>
+                <td> {{ alumno.persona.nombre }}   </td>
+                <td> {{ alumno.persona.apellido }}   </td>
+                <td>{{ alumno.tituloSec }}</td>
+                <td>{{ alumno.escuelaSec }}</td>
+                <td>{{ alumno.anioEgreso }}</td>
+                <td>
+                    <a href="{{ path('app_alumno_show', {'id': alumno.id}) }}" class="button">Mostrar</a>
+                    <a href="{{ path('app_alumno_edit', {'id': alumno.id}) }}" class="button">Editar</a>
+                </td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="5"> No se encontraron registros </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+
+{% endblock %}

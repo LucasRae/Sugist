@@ -1,0 +1,394 @@
+/* ===== CONTENEDORES GENERALES ===== */
+#body-vistas {
+    padding: 20px;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: #0a2e66;
+    background-color: #f9f9f9;
+}
+
+#menuEstudiante h1 {
+    color: #1a4db7;
+    margin-bottom: 20px;
+    font-size: 1.6em;
+    font-weight: 600;
+}
+
+/* ===== FILTROS ===== */
+.search-container, .filtros {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.search-container input,
+.search-container select,
+.filtros input,
+.filtros select {
+    padding: 6px 8px;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+    font-size: 14px;
+    min-width: 120px;
+    transition: border-color 0.2s ease;
+}
+
+.search-container input:focus,
+.search-container select:focus,
+.filtros input:focus,
+.filtros select:focus {
+    outline: none;
+    border-color: #3a6ddf;
+}
+
+/* ===== TABLAS ===== */
+.tabla_home,
+.tabla-detalle {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 20px;
+    background-color: #f0f6ff;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgb(10 46 102 / 15%);
+    font-size: 14px;
+}
+
+.tabla_home th,
+.tabla-detalle th,
+.tabla_home td,
+.tabla-detalle td {
+    border: 1px solid #bdd1ff;
+    padding: 8px 12px;
+    vertical-align: middle;
+}
+
+/* Encabezados */
+.tabla_home thead tr th,
+.tabla-detalle thead tr th {
+    background-color: #1a4db7;
+    color: white;
+    font-weight: 600;
+    text-align: center;
+}
+
+.tabla_home tbody tr:nth-child(even),
+.tabla-detalle tbody tr:nth-child(even) {
+    background-color: #e8f0ff;
+}
+
+.tabla_home tbody tr:hover,
+.tabla-detalle tbody tr:hover {
+    background-color: #c9dbff;
+}
+
+.tabla_home tbody td:first-child,
+.tabla-detalle tbody td:first-child {
+    font-weight: 600;
+}
+
+/* ===== BOTONES ===== */
+button,
+.button,
+.button-volver,
+.btn-ciclo {
+    padding: 6px 14px;
+    border-radius: 5px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: background-color 0.3s ease, color 0.3s ease, transform 0.1s;
+}
+
+button:hover,
+.button:hover,
+.button-volver:hover,
+.btn-ciclo:hover {
+    /* Cambios generales al pasar el mouse */
+}
+
+.button-volver {
+    background-color: #f0f0f0;
+    color: #0a2e66;
+}
+
+.button-volver:hover {
+    background-color: #dbe6ff;
+}
+
+/* Botones ciclo */
+.btn-ciclo {
+    background-color: #3a6ddf;
+    color: white;
+    font-size: 0.9em;
+}
+
+.btn-ciclo:hover,
+.btn-ciclo.active {
+    background-color: #4e73df;
+    color: #fff;
+    border-color: #4e73df;
+}
+
+/* ===== DETALLES DE CURSADA ===== */
+.detalles-cursada {
+    background-color: #dbe6ff;
+    border: 1px solid #a0baff;
+    border-radius: 6px;
+    padding: 8px 12px;
+    font-size: 0.9em;
+}
+
+/* ===== TÍTULOS ===== */
+.ciclo-titulo {
+    font-weight: 600;
+    font-size: 1.1em;
+    margin-bottom: 8px;
+    color: #1a4db7;
+}
+
+/* ===== ICONOS ===== */
+.btn-icon-info {
+    background: none;
+    border: none;
+    color: #3a6ddf;
+    font-size: 1.2em;
+    cursor: pointer;
+    padding: 0;
+    line-height: 1;
+    transition: color 0.3s ease;
+}
+
+.btn-icon-info:hover {
+    color: #1a4db7;
+}
+
+/* ===== CONTENEDOR SITUACIÓN ACADÉMICA ===== */
+.tabla-situacion-academica {
+    display: none;
+    padding: 15px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    background: #f9f9f9;
+}
+
+/* ===== MENÚ SUPERIOR ===== */
+.menu-superior {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    background-color: #f4f6fa;
+    padding: 12px 15px;
+    border-radius: 10px;
+    border: 1px solid #d0d4da;
+    margin-bottom: 15px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+}
+
+/* Botones dentro del menú superior */
+.menu-superior button {
+    padding: 8px 16px;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s, transform 0.1s;
+}
+
+.menu-superior button:hover {
+    transform: translateY(-1px);
+}
+
+/* Botón específico "Volver" */
+.menu-superior .button-volver {
+    background-color: #6c757d;
+    color: #fff;
+}
+
+.menu-superior .button-volver:hover {
+    background-color: #5a6268;
+}
+
+/* Otros botones del menú */
+.menu-superior button:not(.button-volver) {
+    background-color: #4e73df;
+    color: #fff;
+}
+
+.menu-superior button:not(.button-volver):hover {
+    background-color: #2e59d9;
+}
+
+/* ===== FILTRO DE CICLOS LECTIVOS ===== */
+.filtro-ciclos {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.filtro-ciclos .btn-ciclo {
+    padding: 6px 14px;
+    border: 1px solid #4e73df;
+    border-radius: 20px;
+    background-color: #fff;
+    color: #4e73df;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.filtro-ciclos .btn-ciclo:hover,
+.filtro-ciclos .btn-ciclo.active {
+    background-color: #4e73df;
+    color: #fff;
+    border-color: #4e73df;
+}
+
+/* ===== CONTENEDORES Y SECCIONES ESTUDIANTE ===== */
+.contenedor-estudiante {
+    margin: 20px auto;
+    width: 90%;
+    max-width: 1000px;
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+    background: #f9f9f9;
+    padding: 20px;
+    border-radius: 10px;
+}
+
+.seccion-busqueda, .seccion-filtros {
+    background: white;
+    padding: 15px;
+    border-radius: 8px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+}
+
+/* ===== BUSCADOR ESTUDIANTE ===== */
+.buscador-estudiante, .filtros-estudiante {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+}
+
+.buscador-estudiante input {
+    flex: 1;
+    padding: 10px 15px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-size: 16px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.buscador-estudiante input:focus {
+    border-color: #007BFF;
+    box-shadow: 0 0 5px rgba(0,123,255,0.4);
+}
+
+.buscador-estudiante .btn-destacado {
+    padding: 10px 20px;
+    background-color: #007BFF;
+    color: #fff;
+    font-size: 16px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.2s, transform 0.1s;
+}
+
+.buscador-estudiante .btn-destacado:hover {
+    background-color: #0056b3;
+    transform: translateY(-1px);
+}
+
+.buscador-estudiante .btn-destacado:active {
+    transform: translateY(0);
+}
+
+
+.cards-ciclo {
+    display: flex;
+    flex-direction: column; /* vertical stack */
+    gap: 15px; /* espacio entre cards */
+    margin-bottom: 30px;
+}
+
+.card-asignatura {
+    background-color: #f8f9fa; /* gris muy claro */
+    border-radius: 8px;
+    border: 1px solid #d0d4da; /* borde suave */
+    padding: 0; /* encabezado y tabla manejan padding */
+    overflow: hidden;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+}
+
+.card-asignatura table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.card-asignatura thead tr:first-child th {
+    background-color: #1a4db7; /* azul intenso */
+    color: white;
+    text-align: left;
+    padding: 10px 15px;
+    font-size: 1em;
+}
+
+.tabla-minimalista th, .tabla-minimalista td {
+    border: 1px solid #cfd9e7;
+    padding: 6px 10px;
+    text-align: center;
+    font-size: 0.9em;
+}
+
+.tabla-minimalista th {
+    background-color: #e8f0ff; /* azul suave */
+    color: #1a4db7;
+    font-weight: 600;
+}
+
+.tabla-minimalista tbody tr:nth-child(even) {
+    background-color: #f1f3f7; /* gris muy claro */
+}
+
+.detalles-cursada {
+    margin-top: 5px;
+    padding: 6px;
+    background: #e8f0ff; /* azul suave */
+    border-radius: 5px;
+    font-size: 0.9em;
+    line-height: 1.3em;
+    text-align: left;
+}
+
+.detalles-cursada button {
+    background-color: #1a4db7; /* azul intenso */
+    color: #fff;
+    border: none;
+    padding: 4px 8px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 0.85em;
+    transition: background-color 0.2s;
+}
+
+.detalles-cursada button:hover {
+    background-color: #153b7a; /* azul más oscuro */
+}
+
+/* Encabezado de ciclo */
+.ciclo-titulo {
+    font-weight: 600;
+    font-size: 1.2em;
+    margin-bottom: 10px;
+    color: #1a4db7;
+}

@@ -1,0 +1,11 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}New Presentismo{% endblock %}
+
+{% block body %}
+    <h1>Create new Presentismo</h1>
+
+    {{ include('presentismo/_form.html.twig') }}
+
+    <a href="{{ path('app_presentismo_index') }}">back to list</a>
+{% endblock %}

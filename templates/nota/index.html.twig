@@ -1,0 +1,40 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nota index{% endblock %}
+
+{% block body %}
+    <h1>Listado de Notas</h1>
+
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Evaluación</th>
+                <th>Cursada</th>
+                <th>Calificación</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for notum in notas %}
+            <tr>
+                <td>{{ notum.id }}</td>
+                <td>{{ notum.evaluacion ? notum.evaluacion : '—' }}</td>
+                <td>{{ notum.cursada ? notum.cursada : '—' }}</td>
+                <td>{{ notum.calificacion is not null ? notum.calificacion : '—' }}</td>
+                <td>
+                    <a href="{{ path('app_nota_show', {'id': notum.id}) }}">Mostrar</a>
+                    |
+                    <a href="{{ path('app_nota_edit', {'id': notum.id}) }}">Editar</a>
+                </td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="5">No se encontraron registros</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <a href="{{ path('app_nota_new') }}" class="btn btn-primary mt-3">Crear Nueva Nota</a>
+{% endblock %}

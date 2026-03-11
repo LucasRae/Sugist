@@ -1,0 +1,525 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Lista de Asistencia{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('css/VerAsistencias.css') }}">
+{% endblock %}
+
+{% block body %}
+<h1 style="color: #222; font-weight: bold;">Lista de Asistencia</h1>
+
+<div class="cuadro-referencias-horizontal">
+    <strong>Referencias:</strong>
+    <span><strong>P</strong>: Presente</span> |
+    <span><strong>A</strong>: Ausente</span> |
+    <span><strong>T</strong>: Media falta</span> |
+    <span><strong>J</strong>: Justificada</span> |
+    <span><strong>AJ</strong>: Ausente Justificada</span> |
+    <span><strong>N</strong>: No marcado</span>
+</div>
+
+<div class="filtros-container">
+    <div class="filtro-grupo">
+        <label for="selectMes" style="color: #222; font-weight: bold;">Filtrar por mes:</label>
+        <select id="selectMes" class="select-mes">
+        </select>
+    </div>
+    
+    <div class="filtro-grupo">
+        <label for="inputFecha" style="color: #222; font-weight: bold;">Buscar fecha específica dentro del mes:</label>
+        <input type="date" id="inputFecha">
+    </div>
+    
+    <div class="filtro-botones">
+        <button id="btnFiltrar" class="btn-primary">Filtrar</button>
+        <button id="btnLimpiar" class="btn-primary">Mostrar todo</button>
+    </div>
+</div>
+
+<div id="infoResultados" class="info-resultados" style="display: none;"></div>
+
+<div class="navegacion-modulos">
+    <button id="btnAnterior" disabled>« Anterior</button>
+    <div class="info-paginacion">
+        <span id="infoPagina">Módulos 1-10 de X</span>
+    </div>
+    <button id="btnSiguiente">Siguiente »</button>
+</div>
+
+<div class="tabla-container">
+    <table id="tablaAsistencias" border="1" class="tablillacursada">
+        <thead></thead>
+        <tbody></tbody>
+    </table>
+</div>
+
+<button id="verListaButton" class="botonNormal gris">Volver</button>
+
+{% if is_granted('ROLE_ADMIN') or is_granted('ROLE_PRECEPTOR') or is_granted('ROLE_SUPER_ADMIN') %}
+    <button id="guardarCambiosButton" class="botonNormal azul">Guardar Cambios</button>
+{% endif %}
+
+
+<script>
+const cursoId = {{ curso.id }};
+const rutaGuardarAsistencia = "{{ path('guardar_asistenciasLista') }}";
+const puedeEditar = {{ (is_granted('ROLE_ADMIN') or is_granted('ROLE_PRECEPTOR') or is_granted('ROLE_SUPER_ADMIN')) ? 'true' : 'false' }};
+const opciones = ['P','A','T','J','AJ','N'];
+
+// Variables para paginación y filtrado
+let todosLosModulos = [];
+let modulosFiltrados = [];
+let mesesDisponibles = [];
+let mesActual = '';
+let paginaActual = 0;
+const modulosPorPagina = 10;
+
+function crearSelect(valorSeleccionado) {
+    const select = document.createElement('select');
+    opciones.forEach(opcion => {
+        const option = document.createElement('option');
+        option.value = opcion;
+        option.textContent = opcion;
+        if (opcion === valorSeleccionado) option.selected = true;
+        select.appendChild(option);
+    });
+    return select;
+}
+
+function actualizarCelda(td, asistencia, observacionOriginal = '') {
+    const select = td.querySelector("select");
+    const textarea = td.querySelector("textarea");
+    const nuevo = select ? select.value : td.textContent;
+    const nuevaObservacion = textarea ? textarea.value : '';
+
+    td.innerHTML = '';
+    td.textContent = nuevo;
+    td.classList.remove("modificado");
+
+    const oldIndicator = td.querySelector('.obs-indicator');
+    if (oldIndicator) oldIndicator.remove();
+
+    if (nuevaObservacion.trim()) {
+        td.title = `Observación: ${nuevaObservacion}`;
+        td.style.position = 'relative';
+        const indicator = document.createElement('span');
+        indicator.className = 'obs-indicator';
+        indicator.textContent = '*';
+        indicator.style.cssText = 'position: absolute; top: 0; right: 0; color: blue; font-size: 10px; font-weight: bold;';
+        td.appendChild(indicator);
+    } else {
+        td.title = '';
+    }
+
+    if (nuevo !== asistencia || nuevaObservacion !== observacionOriginal) {
+        td.classList.add("modificado", "modificado-" + nuevo.toLowerCase());
+        td.dataset.nuevoEstado = nuevo;
+        td.dataset.nuevaObservacion = nuevaObservacion;
+    }
+
+    if (puedeEditar) td.style.cursor = "pointer";
+}
+
+function actualizarInfoPaginacion() {
+    const modulos = modulosFiltrados.length > 0 ? modulosFiltrados : todosLosModulos;
+    const totalModulos = modulos.length;
+    const inicio = paginaActual * modulosPorPagina + 1;
+    const fin = Math.min((paginaActual + 1) * modulosPorPagina, totalModulos);
+
+    let textoBase = '';
+    if (totalModulos === 0) {
+        textoBase = 'No hay módulos para mostrar';
+    } else {
+        textoBase = `Mostrando módulos ${inicio}-${fin} de ${totalModulos}`;
+    }
+    
+    const textoFiltro = modulosFiltrados.length > 0 ? ` (filtrados)` : '';
+    document.getElementById('infoPagina').textContent = textoBase + textoFiltro;
+
+    document.getElementById('btnAnterior').disabled = paginaActual === 0;
+    document.getElementById('btnSiguiente').disabled = fin >= totalModulos;
+}
+
+function obtenerModulosPagina() {
+    const modulos = modulosFiltrados.length > 0 ? modulosFiltrados : todosLosModulos;
+    const inicio = paginaActual * modulosPorPagina;
+    const fin = inicio + modulosPorPagina;
+    return modulos.slice(inicio, fin);
+}
+
+
+
+function filtrarModulos() {
+    const mesSeleccionado = document.getElementById('selectMes').value;
+    const fechaEspecifica = document.getElementById('inputFecha').value;
+    const infoResultados = document.getElementById('infoResultados');
+    
+    if (!mesSeleccionado && !fechaEspecifica) {
+        modulosFiltrados = [];
+        infoResultados.style.display = 'none';
+    } else if (fechaEspecifica) {
+        // Filtro por fecha específica tiene prioridad
+        modulosFiltrados = todosLosModulos.filter(modulo => modulo.fecha === fechaEspecifica);
+        infoResultados.style.display = 'block';
+        infoResultados.textContent = modulosFiltrados.length === 0 
+            ? 'No se encontraron módulos para esa fecha'
+            : `Encontrados ${modulosFiltrados.length} módulo(s) para la fecha ${fechaEspecifica}`;
+    } else {
+        // Filtro por mes
+        modulosFiltrados = todosLosModulos.filter(modulo => {
+            const fecha = new Date(modulo.fecha);
+            const añoMes = `${fecha.getFullYear()}-${(fecha.getMonth() + 1).toString().padStart(2, '0')}`;
+            return añoMes === mesSeleccionado;
+        });
+        
+        const mesTexto = mesesDisponibles.find(m => m.valor === mesSeleccionado)?.texto || mesSeleccionado;
+        infoResultados.style.display = 'block';
+        infoResultados.textContent = modulosFiltrados.length === 0 
+            ? `No se encontraron módulos para ${mesTexto}`
+            : `Mostrando ${modulosFiltrados.length} módulo(s) de ${mesTexto}`;
+    }
+
+    paginaActual = 0;
+    actualizarInfoPaginacion();
+    renderizarTabla(window.todosLosAlumnos);
+}
+
+async function limpiarFiltros() {
+    const selectMes = document.getElementById('selectMes');
+    const inputFecha = document.getElementById('inputFecha');
+
+    inputFecha.value = '';
+    
+    // Seleccionar automáticamente el último mes disponible
+    if (mesesDisponibles.length > 0) {
+        const ultimoMes = mesesDisponibles[mesesDisponibles.length - 1].valor;
+        selectMes.value = ultimoMes;
+        await cargarAsistenciasPorMes(cursoId, ultimoMes);
+    } else {
+        selectMes.value = '';
+        todosLosModulos = [];
+        window.todosLosAlumnos = {};
+        renderizarTabla({});
+    }
+
+    modulosFiltrados = [];
+    document.getElementById('infoResultados').style.display = 'none';
+    paginaActual = 0;
+    actualizarInfoPaginacion();
+}
+
+
+function renderizarTabla(alumnos) {
+    const thead = document.querySelector("#tablaAsistencias thead");
+    const tbody = document.querySelector("#tablaAsistencias tbody");
+    thead.innerHTML = "";
+    tbody.innerHTML = "";
+
+    const modulosPagina = obtenerModulosPagina();
+    if (modulosPagina.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="100%" style="text-align: center; padding: 20px;">No hay datos para mostrar</td></tr>';
+        return;
+    }
+
+    // Agrupar por fecha
+    const modulosPorFecha = {};
+    modulosPagina.forEach(modulo => {
+        if (!modulosPorFecha[modulo.fecha]) modulosPorFecha[modulo.fecha] = [];
+        modulosPorFecha[modulo.fecha].push(modulo);
+    });
+
+    const fechas = Object.keys(modulosPorFecha);
+
+    // Encabezados
+    let header1 = `<tr><th rowspan="2">Apellido</th><th rowspan="2">Nombre</th><th rowspan="2">DNI</th>`;
+    let header2 = "<tr>";
+    fechas.forEach(fecha => {
+        const modulos = modulosPorFecha[fecha];
+        header1 += `<th colspan="${modulos.length}">${fecha}</th>`;
+        modulos.forEach((modulo, i) => {
+            let textoModulo = (modulo.tipo && modulo.tipo.toLowerCase() === 'especial') ? 'Esp' : `M${i+1}`;
+            header2 += `<th title="Tipo: ${modulo.tipo || 'Normal'}">${textoModulo}</th>`;
+        });
+    });
+    header1 += "</tr>";
+    header2 += "</tr>";
+    thead.innerHTML = header1 + header2;
+
+    // Filas de alumnos
+    Object.values(alumnos).forEach(alumno => {
+        const tr = document.createElement("tr");
+        tr.setAttribute("data-cursada-id", alumno.cursada_id);
+        tr.innerHTML = `<td>${alumno.apellido}</td><td>${alumno.nombre}</td><td>${alumno.dni}</td>`;
+
+        fechas.forEach(fecha => {
+            const modulos = modulosPorFecha[fecha];
+            modulos.forEach(modulo => {
+                let estado = alumno.asistencias[modulo.id] || "N";
+                let observacion = alumno.observaciones[modulo.id] || "";
+                const td = document.createElement("td");
+                td.textContent = estado === 'AJ' ? 'AJ' : estado[0];
+
+                td.dataset.moduloId = modulo.id;
+
+                if (observacion.trim()) {
+                    td.title = `Observación: ${observacion}`;
+                    td.style.position = 'relative';
+                    const indicator = document.createElement('span');
+                    indicator.className = 'obs-indicator';
+                    indicator.textContent = '*';
+                    indicator.style.cssText = 'position: absolute; top: 0; right: 0; color: blue; font-size: 10px; font-weight: bold;';
+                    td.appendChild(indicator);
+                }
+
+                if (puedeEditar) {
+                    td.style.cursor = "pointer";
+                    td.addEventListener("click", () => {
+                        if (td.querySelector("select")) return;
+
+                        const container = document.createElement('div');
+                        container.style.cssText = 'display: flex; flex-direction: column; gap: 2px; min-width: 120px;';
+
+                        const select = crearSelect(td.textContent);
+                        const textarea = document.createElement('textarea');
+                        textarea.value = observacion;
+                        textarea.placeholder = 'Observación...';
+                        textarea.style.cssText = 'width: 100%; height: 40px; font-size: 11px; resize: none; border: 1px solid #ccc;';
+
+                        container.appendChild(select);
+                        container.appendChild(textarea);
+                        td.innerHTML = "";
+                        td.appendChild(container);
+                        select.focus();
+
+                        container.addEventListener('click', e => e.stopPropagation());
+
+                        const actualizar = () => actualizarCelda(td, estado, observacion);
+
+                        const cerrarAlHacerClickFuera = (e) => {
+                            if (!td.contains(e.target)) {
+                                actualizar();
+                                document.removeEventListener('mousedown', cerrarAlHacerClickFuera);
+                            }
+                        };
+
+                        document.addEventListener('mousedown', cerrarAlHacerClickFuera);
+
+                        container.addEventListener('keydown', e => {
+                            if (e.key === 'Escape') {
+                                actualizar();
+                                document.removeEventListener('mousedown', cerrarAlHacerClickFuera);
+                            }
+                        });
+
+                        select.addEventListener('change', () => {
+                            td.dataset.nuevoEstado = select.value;
+                        });
+                    });
+                }
+
+                tr.appendChild(td);
+            });
+        });
+
+        tbody.appendChild(tr);
+    });
+}
+
+async function cargarAsistenciasPorMes(cursoId, mes = null) {
+    const rutaAsistenciasPorMes = "{{ path('asistencias_por_modulo_mensual', { cursoId: curso.id }) }}";
+    try {
+        let url = rutaAsistenciasPorMes;
+        if (mes) {
+            url += `?mes=${encodeURIComponent(mes)}`;
+        }
+
+        const response = await fetch(url);
+        const data = await response.json();
+        
+        if (!Array.isArray(data)) return;
+
+        todosLosModulos = data;
+
+        // Alumnos y presentismos
+        const alumnos = {};
+        data.forEach(modulo => {
+            modulo.presentismos.forEach(p => {
+                if (!alumnos[p.cursada_id]) {
+                    alumnos[p.cursada_id] = {
+                        cursada_id: p.cursada_id,
+                        apellido: p.apellido,
+                        nombre: p.nombre,
+                        dni: p.dni,
+                        asistencias: {},
+                        observaciones: {}
+                    };
+                }
+                alumnos[p.cursada_id].asistencias[modulo.id] = p.presentismo;
+                alumnos[p.cursada_id].observaciones[modulo.id] = p.observacion || '';
+            });
+        });
+
+        window.todosLosAlumnos = alumnos;
+
+        paginaActual = 0;
+        actualizarInfoPaginacion();
+        renderizarTabla(alumnos);
+
+    } catch (error) {
+        console.error("Error cargando asistencias:", error);
+        document.getElementById('infoResultados').style.display = 'block';
+        document.getElementById('infoResultados').textContent = 'Error al cargar los datos de asistencia';
+    }
+}
+async function cargarMesesDisponibles(cursoId) {
+    const rutaMesesDisponibles = "{{ path('meses_disponibles', { cursoId: curso.id }) }}";
+    try {
+        const response = await fetch(rutaMesesDisponibles);
+        const data = await response.json();
+
+        if (!Array.isArray(data) || data.length === 0) {
+            console.warn("No hay meses disponibles");
+            return;
+        }
+
+        const selectMes = document.getElementById('selectMes');
+        selectMes.innerHTML = '<option value="">Seleccionar mes...</option>';
+
+        data.forEach(mes => {
+            const option = document.createElement('option');
+            option.value = mes.valor;
+            option.textContent = mes.texto;
+            selectMes.appendChild(option);
+        });
+
+        // Guardamos los meses disponibles
+        mesesDisponibles = data;
+
+        // Seleccionamos automáticamente el primer mes
+        selectMes.value = data[0].valor;
+        await cargarAsistenciasPorMes(cursoId, data[0].valor);
+
+    } catch (error) {
+        console.error("Error cargando meses:", error);
+    }
+}
+    document.addEventListener("DOMContentLoaded", () => {
+        cargarMesesDisponibles(cursoId);
+
+
+        // Filtros
+        document.getElementById('btnFiltrar').addEventListener('click', filtrarModulos);
+        document.getElementById('btnLimpiar').addEventListener('click', limpiarFiltros);
+
+        
+        document.getElementById('selectMes').addEventListener('change', async (e) => {
+        const mesSeleccionado = e.target.value;
+        if (mesSeleccionado) {
+            await cargarAsistenciasPorMes(cursoId, mesSeleccionado);
+        } else {
+            // Si limpian el select, mostramos todo
+            await cargarAsistenciasPorMes(cursoId);
+        }
+    });
+
+    document.getElementById('inputFecha').addEventListener('change', () => {
+        if (document.getElementById('inputFecha').value) {
+            document.getElementById('selectMes').value = '';
+        }
+        filtrarModulos();
+    });
+
+    // Paginación
+    document.getElementById('btnAnterior').addEventListener('click', () => {
+        if (paginaActual > 0) {
+            paginaActual--;
+            actualizarInfoPaginacion();
+            renderizarTabla(window.todosLosAlumnos);
+        }
+    });
+    
+    document.getElementById('btnSiguiente').addEventListener('click', () => {
+        const totalPaginas = Math.ceil((modulosFiltrados.length > 0 ? modulosFiltrados.length : todosLosModulos.length) / modulosPorPagina);
+        if (paginaActual < totalPaginas - 1) {
+            paginaActual++;
+            actualizarInfoPaginacion();
+            renderizarTabla(window.todosLosAlumnos);
+        }
+    });
+
+    document.getElementById("verListaButton").addEventListener("click", () => {
+        window.location.href = "{{ path('app_vistasdocente') }}" + "?curso_id=" + cursoId;
+    });
+
+    const guardarCambiosBtn = document.getElementById("guardarCambiosButton");
+    if (guardarCambiosBtn) {
+        guardarCambiosBtn.addEventListener("click", async () => {
+            const celdasModificadas = document.querySelectorAll('#tablaAsistencias td.modificado');
+            if (celdasModificadas.length === 0) { 
+                alert('No hay cambios para guardar'); 
+                return; 
+            }
+
+            const asistencias = [];
+            celdasModificadas.forEach(td => {
+                const fila = td.closest('tr');
+                const cursadaId = fila.getAttribute('data-cursada-id');
+                const moduloId = td.dataset.moduloId;
+
+                if (moduloId && cursadaId) {
+                    asistencias.push({
+                        cursada_id: parseInt(cursadaId),
+                        modulo_id: parseInt(moduloId),
+                        presentismo: td.dataset.nuevoEstado || td.textContent.trim(),
+                        observacion: td.dataset.nuevaObservacion || ''
+                    });
+                }
+            });
+
+            if (asistencias.length === 0) { 
+                alert('No se pudieron procesar los cambios'); 
+                return; 
+            }
+
+            guardarCambiosBtn.disabled = true;
+            guardarCambiosBtn.textContent = 'Guardando...';
+
+            try {
+                const response = await fetch(rutaGuardarAsistencia, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ asistencias })
+                });
+
+                const resultado = await response.json();
+                if (resultado.success) {
+                    alert(`¡Éxito! ${resultado.message}`);
+                    // Recargar solo el mes/filtro actual
+                    const mesSeleccionado = document.getElementById('selectMes').value;
+                    await cargarAsistenciasPorMes(cursoId);
+                    if (mesSeleccionado) {
+                        document.getElementById('selectMes').value = mesSeleccionado;
+                        filtrarModulos();
+                    }
+                } else {
+                    alert('Error: ' + (resultado.error || 'Error desconocido'));
+                    if (resultado.errores && resultado.errores.length > 0) {
+                        console.error('Errores detallados:', resultado.errores);
+                    }
+                }
+            } catch (error) {
+                console.error('Error al guardar:', error);
+                alert('Error de conexión al guardar los cambios');
+            } finally {
+                guardarCambiosBtn.disabled = false;
+                guardarCambiosBtn.textContent = 'Guardar Cambios';
+            }
+        });
+    }
+});
+</script>
+
+
+{% endblock %}

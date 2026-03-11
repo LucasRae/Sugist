@@ -1,0 +1,13 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Edit ClaseHorario{% endblock %}
+
+{% block body %}
+    <h1>Edit ClaseHorario</h1>
+
+    {{ include('clase_horario/_form.html.twig', {'button_label': 'Update'}) }}
+
+    <a href="{{ path('app_clase_horario_index') }}">back to list</a>
+
+    {{ include('clase_horario/_delete_form.html.twig') }}
+{% endblock %}

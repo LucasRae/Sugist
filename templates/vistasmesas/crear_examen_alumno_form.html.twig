@@ -1,0 +1,8 @@
+{{ form_start(form, {
+    attr: {'id': 'form-examen-alumno'},
+    action: path('crear_examen_alumno')
+}) }}
+    {{ form_row(form.cursada, {'label': 'Cursada'}) }}
+    {{ form_row(form.final, {'label': 'Examen Final'}) }}
+    <button type="submit" class="btn btn-success">Guardar</button>
+{{ form_end(form) }}

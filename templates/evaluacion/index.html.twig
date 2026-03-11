@@ -1,0 +1,44 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Listado de Evaluaciones{% endblock %}
+
+{% block body %}
+    <h1>Listado de Evaluaciones</h1>
+
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Id</th>
+                <th>Descripción</th>
+                <th>Fecha</th>
+                <th>Curso</th>
+                <th>Tipo de Evaluación</th>
+                <th>Cuatrimestre</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for evaluacion in evaluacions %}
+            <tr>
+                <td>{{ evaluacion.id }}</td>
+                <td>{{ evaluacion.descripcion ?: '—' }}</td>
+                <td>{{ evaluacion.fecha ? evaluacion.fecha|date('Y-m-d') : '—' }}</td>
+                <td>{{ evaluacion.curso ? evaluacion.curso : '—' }}</td>
+                <td>{{ evaluacion.tipoevaluacion ? evaluacion.tipoevaluacion.descripcion : '—' }}</td>
+                <td>{{evaluacion.cuatrimestre}}</td>
+                <td>
+                    <a href="{{ path('app_evaluacion_show', {'id': evaluacion.id}) }}">Ver</a>
+                    |
+                    <a href="{{ path('app_evaluacion_edit', {'id': evaluacion.id}) }}">Editar</a>
+                </td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="6">No se encontraron registros</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <a href="{{ path('app_evaluacion_new') }}" class="btn btn-primary mt-3">Crear nueva evaluación</a>
+{% endblock %}

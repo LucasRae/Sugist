@@ -1,0 +1,53 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Listado de Cursos{% endblock %}
+
+{% block body %}
+<h1>Listado de Cursos</h1>
+
+<table class="table table-striped table-bordered">
+    <thead class="thead-dark">
+        <tr>
+            <th>ID</th>
+            <th>Ciclo Lectivo</th>
+            <th>Año Com.</th>
+            <th>Horarios</th>
+            <th>Asignatura</th>
+            <th>Comisión</th>
+            <th>CUPOF</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for curso in cursos %}
+            <tr>
+                <td>{{ curso.id }}</td>
+                <td>{{ curso.comision ? curso.comision.cicloLectivo : 'N/A' }}</td>
+                <td>{{ curso.comision ? curso.comision.anio : 'N/A' }}</td>
+                <td>
+                    {% if curso.horarios|length > 0 %}
+                        {% for horario in curso.horarios %}
+                            {{ horario.dia }}: {{ horario.horarioInicio }} - {{ horario.horarioFin }}<br>
+                        {% endfor %}
+                    {% else %}
+                        Sin horarios
+                    {% endif %}
+                </td>
+                <td>{{ curso.asignatura ? curso.asignatura.nombre : 'Sin asignatura' }}</td>
+                <td>{{ curso.comision ? curso.comision.comision : 'Sin comisión' }}</td>
+                <td>{{ curso.CUPOF ?: 'Sin CUPOF' }}</td>
+                <td>
+                    <a class="btn btn-sm btn-info" href="{{ path('app_curso_show', {'id': curso.id}) }}">Mostrar</a>
+                    <a class="btn btn-sm btn-warning" href="{{ path('app_curso_edit', {'id': curso.id}) }}">Editar</a>
+                </td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="8" class="text-center">No se encontraron registros</td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<a class="btn btn-success mt-3" href="{{ path('app_curso_new') }}">Crear Nuevo Curso</a>
+{% endblock %}

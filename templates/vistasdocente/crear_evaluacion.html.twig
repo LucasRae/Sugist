@@ -1,0 +1,33 @@
+{{ form_start(form, {
+    'attr': {'id': 'formNuevaEvaluacion'},
+    'action': path('evaluacion_nueva', {'cursoId': curso.id})
+}) }}
+
+<div class="form-group">
+    {{ form_row(form.descripcion) }}
+</div>
+
+<div class="form-group">
+    {{ form_row(form.fecha) }}
+</div>
+
+<div class="form-group">
+    {{ form_row(form.curso) }}
+</div>
+
+<div class="form-group">
+    {{ form_row(form.tipo) }}
+</div>
+
+<div class="form-group">
+    {{ form_row(form.cuatrimestre) }}
+</div>
+
+<div class="form-group" id="wrapper_recuperatorio" style="display:none;">
+    {{ form_label(form.recuperatorio) }}
+    {{ form_widget(form.recuperatorio, {'attr': {'disabled': 'disabled'}}) }}
+</div>
+
+
+<button type="submit" class="btn btn-primary">Guardar Evaluación</button>
+{{ form_end(form) }}

@@ -1,0 +1,853 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Estudiante{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    	<link rel="stylesheet" href="{{ asset('css/situacion_academica.css') }}">
+
+    {# Script para imprimir el estado academico #}
+    <script>
+        function imprimirTable(tableId) {
+            var table = document.getElementById(tableId);
+            if (!table) {
+                console.error('No se encontró la tabla con el ID:', tableId);
+                return;
+            }
+
+            // Clona la tabla para evitar modificar la original
+            var tableClone = table.cloneNode(true);
+
+            // Elimina la primera fila de la tabla clonada
+            var firstRow = tableClone.querySelector('thead tr');
+            if (firstRow) {
+                firstRow.remove();
+            }
+
+            var ventanaImpresion = window.open('', '_blank');
+
+            var estilo = `
+                <style>
+                    body { font-family: Arial, sans-serif; font-size: 12px; }
+                    .tabla_home, .tabla_comision, .tabla_cursada, .tabla_curso, .tabla_curso_cursada, .tabla_cursada_docente {
+                        width: 100%;
+                        border-collapse: collapse;
+                        margin: 0 auto;
+                        background-color: #fff;
+                    }
+                    
+                    .tabla_home th, .tabla_home td, .tabla_comision th, .tabla_comision td, .tabla_cursada th, .tabla_cursada td, .tabla_curso th, .tabla_curso td, .tabla_curso_cursada th, .tabla_curso_cursada td, .tabla_cursada_docente th, .tabla_cursada_docente td {
+                        color: black;
+                        padding: 8px;
+                        text-align: left;
+                        border: 1px solid black; /* Ensure border lines are visible in print */
+                    }
+                    
+                    .tabla_home th, .tabla_comision th, .tabla_cursada th, .tabla_curso th, .tabla_curso_cursada th, .tabla_cursada_docente th {
+                        background-color: #fff; /* Remove background color for print */
+                        color: black; /* Ensure header text is visible */
+                        font-weight: bold;
+                        text-align: center;
+                    }
+                    
+                    .tabla_home tr:nth-child(even), .tabla_comision tr:nth-child(even), .tabla_cursada tr:nth-child(even), .tabla_curso tr:nth-child(even), .tabla_curso_cursada tr:nth-child(even), .tabla_cursada_docente tr:nth-child(even) {
+                        background-color: #fff; /* Remove background color for print */
+                    }
+                    
+                    .tabla_home tr:hover, .tabla_comision tr:hover, .tabla_cursada tr:hover, .tabla_curso tr:hover, .tabla_curso_cursada tr:hover, .tabla_cursada_docente tr:hover {
+                        background-color: #fff; /* Remove hover effect for print */
+                    }
+                    
+                    .tabla_home td a, .tabla_comision td a, .tabla_cursada td a, .tabla_curso td a, .tabla_curso_cursada td a, .tabla_cursada_docente td a {
+                        color: black; /* Ensure link text is visible in print */
+                        text-decoration: none;
+                    }
+                    
+                    h1 { text-align: center; }
+                    .align-right { text-align: right; }
+                    .align-left { text-align: left; }
+                    .detalle-container { display: flex; justify-content: space-between; }
+                    .total-container { display: flex; justify-content: space-between; }
+                    .total-label { font-weight: bold; font-size: 14px; }
+                    .total-value { font-weight: bold; font-size: 14px; }
+                    
+                </style>
+            `;
+
+            var html = `
+                <html>
+                    <head>
+                        <title>Certificado de Inscripción</title>
+                        ${estilo}
+                    </head>
+                    <body>
+                        <h1><strong>Estudiante:</strong> ${alumno.persona.apellido} ${alumno.persona.nombre} DNI:${alumno.persona.dniPasaporte}</h1>
+                        <h1><strong>TECNICATURA SUPERIOR EN </strong> ${carreraNombre}</h1>
+                        <h1>Situacion académica al día ${new Date().toLocaleString()}</h1>
+                        
+                        ${tableClone.outerHTML}
+                        <p>La presente certificación deberá contar con sello y firma de las autoridades de la institución para tener validez.</p>
+                    </body>
+                </html>
+            `;
+
+            ventanaImpresion.document.open();
+            ventanaImpresion.document.write(html);
+            ventanaImpresion.document.close();
+
+            ventanaImpresion.onload = function () {
+                ventanaImpresion.print();
+                ventanaImpresion.close();
+            };
+        }
+    </script>
+
+    {#Script para agregar cursadas#}
+    <script>
+        function openCursosModal() {
+
+
+            const url = "{{ path('cursos_disponibles', { 'Id': '__id__', 'tecnicaturaId': '__tecnicaturaId__' }) }}"
+                        .replace('__id__', alumnoId)
+                        .replace('__tecnicaturaId__', tecnicaturaId);
+            fetch(url)
+                .then(response => response.text())
+                .then(html => {
+                    document.getElementById('modalBodyCursos').innerHTML = html;
+                    document.getElementById('ModalCursos').style.display = 'block';
+                })
+                .catch(error => console.error('Error al cargar los cursos disponibles:', error));
+        }
+
+        function closeCursosModal() {
+            document.getElementById('ModalCursos').style.display = 'none';
+            document.getElementById('modalBodyCursos').innerHTML = '';
+        }
+
+
+        function inscribirCurso(tecnicaturaId, comisionId, cursoId, alId) {
+            // Verificar si los IDs están correctos
+            if (!tecnicaturaId || !comisionId) {
+                console.error("IDs inválidos. Tecnicatura ID o Comisión ID está faltando.");
+                return;
+            }
+            // Generar la URL con los IDs correctos
+            const url = "{{ path('crear_MiCursada', { 'tecnicatura_id': '__tecnicaturaId__', 'comision_id': '__comisionId__' }) }}"
+                .replace('__tecnicaturaId__', encodeURIComponent(tecnicaturaId))
+                .replace('__comisionId__', encodeURIComponent(comisionId));
+            // Realizar la solicitud fetch
+            fetch(url)
+                .then(response => response.text())
+                .then(html => {
+                    document.getElementById('modalBody-2').innerHTML = html;
+                    document.getElementById('Modal2').style.display = 'block';
+
+                    // Asignar valores y manipular campos
+
+                    const condicionInput = document.getElementById('cursada_condicion');                   
+                    const alumnoInput = document.getElementById('cursada_alumno');
+                    const modalidadInput = document.getElementById('cursada_modalidad');
+                    const cursoInput = document.getElementById('cursada_curso');                  
+                    const notaInput = document.getElementById('cursada_nota_id');
+
+
+                    const labelAlu = document.querySelector('label[for="cursada_alumno"]');
+                    if (labelAlu) {
+                        labelAlu.style.display = 'none';
+                    }
+
+                    if (alumnoInput) {  //aqui evaluo la tec id de la posicion donde estoy y guardo en el input 
+                        alumnoInput.value = alId;
+                        alumnoInput.setAttribute('readonly', true); // Hacerlo solo lectura -suele no dar resultado al ser opciones desplegadas-
+                        alumnoInput.style.display = 'none'; //ocultar el campo evitando que se edite por el usuario
+                    }    
+                    
+                    // Ocultar label de tecnicatura
+                    const labelCurso = document.querySelector('label[for="cursada_curso"]');
+                    if (labelCurso) {
+                        labelCurso.style.display = 'none';
+                    }
+
+                    if (cursoInput) {  //aqui evaluo la tec id de la posicion donde estoy y guardo en el input 
+                        cursoInput.value = cursoId;
+                        cursoInput.setAttribute('readonly', true); // Hacerlo solo lectura -suele no dar resultado al ser opciones desplegadas-
+                        cursoInput.style.display = 'none'; //ocultar el campo evitando que se edite por el usuario
+                    }
+
+                    // Ocultar label de nota se generan las notas vacias
+                    const labelNota = document.querySelector('label[for="cursada_nota_id"]');
+                    if (labelNota) {
+                        labelNota.style.display = 'none';
+                    }
+
+                    if (notaInput) {  //aqui evaluo la nota id de la posicion donde estoy y guardo en el input no lo necesita al crear cursada(nota empty) 
+                        /*notaInput.value = '';  nada, ya que quiero guardar nota sin calificaciones se edita y agregan notas mas adelante*/
+                        notaInput.setAttribute('readonly', true); // Hacerlo solo lectura -suele no dar resultado al ser opciones desplegadas-
+                        notaInput.style.display = 'none'; //ocultar el campo evitando que se edite por el usuario
+                    }                 
+                })  
+                .catch(error => console.error('Error al cargar el formulario de edición:', error));
+        }
+        function closeModal2() {
+            document.getElementById('Modal2').style.display = 'none';
+            document.getElementById('modalBody-2').innerHTML = '';
+        }
+    </script>
+
+{#Script para ver las tablas ocultas #}
+    
+<script>
+    function showSituacionAcademica(carreraId) {
+        // Ocultar el menú principal de gestión
+        const menuEstudiante = document.getElementById('menuEstudiante');
+        if (menuEstudiante) menuEstudiante.style.display = 'none';
+
+        // Ocultar todas las tablas de situación académica
+        const tablasSituacion = document.querySelectorAll('.tabla-situacion-academica');
+        tablasSituacion.forEach(tabla => tabla.style.display = 'none');
+
+        // Mostrar la tabla de la carrera seleccionada
+        const tablaActual = document.getElementById(`tabla-situacion-${carreraId}`);
+        if (tablaActual) tablaActual.style.display = 'block';
+
+        // Extraer filas de la tabla y generar botones de ciclos
+        const filas = tablaActual.querySelectorAll('tbody tr');
+        const ciclos = new Set();
+        filas.forEach(fila => {
+            const ciclo = fila.dataset.ciclo;
+            if (ciclo) ciclos.add(ciclo);
+        });
+
+        // Mostrar botones únicos por ciclo
+        const contenedorCiclos = document.getElementById(`contenedor-botones-ciclos-${carreraId}`);
+        contenedorCiclos.innerHTML = '';
+        ciclos.forEach(ciclo => {
+            const btn = document.createElement('button');
+            btn.textContent = `Ciclo Lectivo: ${ciclo}`;
+            btn.onclick = () => filtrarPorCiclo(carreraId, ciclo);
+            contenedorCiclos.appendChild(btn);
+        });
+    }
+
+    // Función auxiliar para filtrar por ciclo
+    function filtrarPorCiclo(carreraId, ciclo) {
+        const tabla = document.getElementById(`tabla-situacion-${carreraId}`);
+        const filas = tabla.querySelectorAll('tbody tr');
+        filas.forEach(fila => {
+            fila.style.display = (fila.dataset.ciclo === ciclo) ? '' : 'none';
+        });
+    }
+
+    function volverAlMenu(carreraId) {
+    // Oculta la tabla de situación académica actual
+    const tablaActual = document.getElementById(`tabla-situacion-${carreraId}`);
+    if (tablaActual) tablaActual.style.display = 'none';
+
+    // Muestra nuevamente el menú principal
+    const menuEstudiante = document.getElementById('menuEstudiante');
+    if (menuEstudiante) menuEstudiante.style.display = 'block';
+}
+</script>
+
+
+
+    {# Script para abrir modal #}
+    <script>
+       function openModal1(alumno) {
+    document.getElementById('Modal1').style.display = 'block';
+
+    for (const key in alumno) {
+        const el = document.querySelector(`.modal-contento .miinfo2.${key}`);
+        if (el) el.textContent = alumno[key];
+    }
+}
+
+
+        function closeModal1() {
+            document.getElementById('Modal1').style.display = 'none';
+            document.getElementById('modalBody-1').innerHTML = '';
+        }
+    </script>
+
+    
+{% endblock %}
+
+{% block body %}
+<script>
+    function filtrarPorCiclo(carreraId, cicloSeleccionado) {
+    const filas = document.querySelectorAll(`#tablaCarreraEnCurso tbody tr[data-carrera-id="${carreraId}"]`);
+    filas.forEach(fila => {
+        const ciclo = fila.children[2]?.textContent?.trim(); // columna ciclo lectivo
+        fila.style.display = (ciclo === cicloSeleccionado) ? "" : "none";
+    });
+}
+
+</script>
+<script>
+    function filterTablaCarrera() {
+    let inputNombre = document.getElementById("searchNombre").value.toLowerCase();
+    let inputDni = document.getElementById("searchDni").value.toLowerCase();
+    let inputTecni = document.getElementById("searchTecnicatura").value.toLowerCase();
+    let estadoFiltro = document.getElementById("searchEstado").value.toLowerCase();
+
+    let tabla = document.getElementById("tablacarrera");
+    let filas = tabla.getElementsByTagName("tr");
+
+    for (let i = 1; i < filas.length; i++) {
+        let celdas = filas[i].getElementsByTagName("td");
+        if (celdas.length > 1) {
+            let textoEstudiante = celdas[0].textContent.toLowerCase(); // incluye nombre y DNI
+            let textoCarrera = celdas[1].textContent.toLowerCase(); // incluye nombre carrera y estado
+
+            let coincideNombre = inputNombre === "" || textoEstudiante.includes(inputNombre);
+            let coincideDni = inputDni === "" || textoEstudiante.includes(inputDni);
+            let coincideTecni = inputTecni === "" || textoCarrera.includes(inputTecni);
+            let coincideEstado = estadoFiltro === "" || textoCarrera.includes(estadoFiltro);
+
+            if (coincideNombre && coincideDni && coincideTecni && coincideEstado) {
+                filas[i].style.display = "";
+            } else {
+                filas[i].style.display = "none";
+            }
+        }
+    }
+}
+
+</script>
+
+<div id="body-vistas">
+ <div id="menuEstudiante" class="contenedor-estudiante">
+
+    <!-- 🔹 OPCIÓN 1: BUSCAR UN ESTUDIANTE CONCRETO -->
+    {% if is_granted('ROLE_SUPER_ADMIN') or is_granted('ROLE_ADMIN') %}
+    <div class="seccion-busqueda">
+        <h3>Buscar estudiante</h3>
+        <div class="buscador-estudiante">
+            <input type="text" id="inputBusquedaEstudiante" placeholder="Ingrese nombre, apellido o DNI">
+            <button class="btn-destacado" onclick="buscarEstudiante()">Buscar</button>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- 🔹 OPCIÓN 2: BUSCAR CON FILTROS GENERALES -->
+    {% if is_granted('ROLE_SUPER_ADMIN') or is_granted('ROLE_ADMIN') %}
+    <div class="seccion-filtros">
+        <h3>Filtrar por parámetros</h3>
+        <div class="filtros-estudiante">
+            <label for="selectTecnicatura">Tecnicatura:</label>
+            <select id="selectTecnicatura">
+                <option value="">Todas</option>
+                {% for tecnicatura in tecnicaturas %}
+                    <option value="{{ tecnicatura.id }}">{{ tecnicatura.nombre }}</option>
+                {% endfor %}
+            </select>
+
+            <label for="selectFechaInicio">Año de inicio:</label>
+            <select id="selectFechaInicio">
+                <option value="">Todos</option>
+                {% for anio in 2020..2025 %}
+                    <option value="{{ anio }}">{{ anio }}</option>
+                {% endfor %}
+            </select>
+
+            <label for="selectFechaFin">Año de fin:</label>
+            <select id="selectFechaFin">
+                <option value="">Todos</option>
+                {% for anio in 2020..2025 %}
+                    <option value="{{ anio }}">{{ anio }}</option>
+                {% endfor %}
+            </select>
+
+            <button class="btn-destacado" onclick="buscarPorFiltros()">Aplicar filtros</button>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- 🔹 TABLA DE RESULTADOS -->
+    <table id="tablacarrera" class="tabla_home" border="1">
+        <thead>
+            <tr>
+                <th>Estudiante</th>
+                <th>Carrera</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% if resultados is defined and resultados is not empty %}
+            {% for res in resultados %}
+                {% for carrera in res.carreras %}
+                    <tr onclick="showSituacionAcademica('{{ carrera.id }}')" style="cursor: pointer;">
+                        <td>{{ res.alumno.persona.nombre }} {{ res.alumno.persona.apellido }} (DNI: {{ res.alumno.persona.dnipasaporte }})</td>
+                        <td>
+                            {{ carrera.tecnicaturaid.nombre }} -
+                            {% if carrera.estado %}
+                                <span style="color: green;">Terminado ({{ carrera.fin ? carrera.fin|date('d/m/Y') : 'Sin fecha' }})</span>
+                            {% else %}
+                                <span style="color: black;">
+                                    Cursando
+                                    {% if carrera.inicio %}
+                                        (desde {{ carrera.inicio|date('Y') }})
+                                    {% endif %}
+                                </span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            {% endfor %}
+        {% else %}
+            <tr>
+                <td colspan="2">No se encontraron registros</td>
+            </tr>
+        {% endif %}
+        </tbody>
+    </table>
+
+</div>
+
+{% if is_granted('ROLE_SUPER_ADMIN') or is_granted('ROLE_ADMIN') %}
+<script>
+function renderTabla(carreras) {
+    const tbody = document.querySelector('#tablacarrera tbody');
+    tbody.innerHTML = '';
+
+    if (!carreras || carreras.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="2">No se encontraron registros</td></tr>';
+        return;
+    }
+
+    carreras.forEach(carrera => {
+        tbody.innerHTML += `
+            <tr onclick="showSituacionAcademica('${carrera.id}')" style="cursor: pointer;">
+                <td>${carrera.estudiante}</td>
+                <td>
+                    ${carrera.tecnicatura} - 
+                    ${carrera.estado === 'Terminado' 
+                        ? `<span style="color: green;">${carrera.estado} (${carrera.fin || 'Sin fecha'})</span>`
+                        : `<span style="color: black;">${carrera.estado}${carrera.inicio ? ' (desde ' + carrera.inicio + ')' : ''}</span>`
+                    }
+                </td>
+            </tr>
+        `;
+    });
+}
+
+function buscarEstudiante() {
+    const termino = document.getElementById('inputBusquedaEstudiante').value.trim();
+    if (!termino) {
+        alert("Ingrese un nombre, apellido o DNI");
+        return;
+    }
+
+    const url = "{{ path('buscar_estudiante') }}?busqueda=" + encodeURIComponent(termino);
+    window.location.href = url;
+}
+
+function buscarPorFiltros() {
+    const tecnicatura = document.getElementById('selectTecnicatura').value;
+    const anioInicio = document.getElementById('selectFechaInicio').value;
+    const anioFin = document.getElementById('selectFechaFin').value;
+    const tbody = document.querySelector('#tablacarrera tbody');
+    tbody.innerHTML = '<tr><td colspan="2">Buscando...</td></tr>';
+
+    const params = new URLSearchParams();
+    if (tecnicatura) params.append('tecnicatura', tecnicatura);
+    if (anioInicio) params.append('anioInicio', anioInicio);
+    if (anioFin) params.append('anioFin', anioFin);
+
+    fetch('{{ path("buscar_estudiantes_filtros") }}?' + params.toString())
+        .then(r => r.json())
+        .then(data => {
+            if (data.error) {
+                tbody.innerHTML = `<tr><td colspan="2">${data.error}</td></tr>`;
+                return;
+            }
+            renderTabla(data.carreras);
+        })
+        .catch(() => {
+            tbody.innerHTML = '<tr><td colspan="2">Error al aplicar los filtros</td></tr>';
+        });
+}
+</script>
+{% endif %}
+
+
+{% for carrera in carreras %}
+<div id="tabla-situacion-{{ carrera.id }}" class="tabla-situacion-academica">
+
+    <h2>Situación académica de {{ carrera.getEstudianteId().persona.nombre }} {{ carrera.getEstudianteId().persona.apellido }} - {{ carrera.getTecnicaturaId().nombre }}</h2>
+
+    <!-- Menú superior -->
+    <div class="menu-superior">
+        <button class="button-volver" onclick="volverAlMenu('{{ carrera.id }}')">← Volver al Menú</button>
+        <button onclick="imprimirDiv('tabla-situacion-{{ carrera.id }}')">Imprimir certificado</button>
+        {% set alumnoData = {
+            nombre: carrera.getEstudianteId().persona.nombre,
+            apellido: carrera.getEstudianteId().persona.apellido,
+            fechaNacimiento: carrera.getEstudianteId().persona.fechaNacimiento ? carrera.getEstudianteId().persona.fechaNacimiento|date('Y-m-d') : '',
+            dniPasaporte: carrera.getEstudianteId().persona.dniPasaporte,
+            genero: carrera.getEstudianteId().persona.genero,
+            email: carrera.getEstudianteId().persona.email,
+            telefono: carrera.getEstudianteId().persona.telefono,
+            partido: carrera.getEstudianteId().persona.partido,
+            calle: carrera.getEstudianteId().persona.calle,
+            numero: carrera.getEstudianteId().persona.numero,
+            piso: carrera.getEstudianteId().persona.piso,
+            departamento: carrera.getEstudianteId().persona.departamento,
+            pasillo: carrera.getEstudianteId().persona.pasillo,
+            pais: carrera.getEstudianteId().persona.pais.descripcion,
+            localidad: carrera.getEstudianteId().persona.localidad.nombre,
+            tituloSec: carrera.getEstudianteId().tituloSec,
+            escuelaSec: carrera.getEstudianteId().escuelaSec,
+            anioEgreso: carrera.getEstudianteId().anioEgreso
+        } %}
+        <button onclick='openModal1({{ alumnoData|json_encode|raw }})'>Mis Datos</button>
+        <button onclick="openCursosModal()">Inscripción a Cursada</button>
+        <button onclick="openModal('final')">Inscripción a Final</button>
+        <button onclick="openModal('clave')">Cambiar Clave</button>
+    </div>
+
+    {# ==== Botones filtro por ciclo lectivo ==== #}
+    {% set ciclos_alumno = [] %}
+    {% for curso in cursos %}
+        {% set cursada = curso.getCursadas()|filter(cr => cr.alumno.id == carrera.getEstudianteId().id)|first %}
+        {% if cursada and curso.comision.ciclolectivo not in ciclos_alumno %}
+            {% set ciclos_alumno = ciclos_alumno|merge([curso.comision.ciclolectivo]) %}
+        {% endif %}
+    {% endfor %}
+
+    <div class="filtro-ciclos">
+        <button onclick="filtrarCiclo('{{ carrera.id }}', 'all')" class="btn-ciclo active">Ver todo</button>
+        {% for ciclo in ciclos_alumno %}
+            <button onclick="filtrarCiclo('{{ carrera.id }}', '{{ ciclo }}')" class="btn-ciclo">Ciclo {{ ciclo }}</button>
+        {% endfor %}
+    </div>
+
+    {# ==== Cards por ciclo ==== #}
+    {% set ciclos_mostrados = [] %}
+    {% for curso in cursos %}
+        {% set cursada = curso.getCursadas()|filter(cr => cr.alumno.id == carrera.getEstudianteId().id)|first %}
+        {% if cursada %}
+            {% set ciclo = curso.comision.ciclolectivo %}
+            {% if ciclo not in ciclos_mostrados %}
+                {% set ciclos_mostrados = ciclos_mostrados|merge([ciclo]) %}
+                <h3 class="ciclo-titulo" data-ciclo="{{ ciclo }}">Ciclo Lectivo {{ ciclo }}</h3>
+                <div class="cards-ciclo" data-ciclo="{{ ciclo }}">
+                    {% for c in cursos %}
+                        {% set cursada_c = c.getCursadas()|filter(cr => cr.alumno.id == carrera.getEstudianteId().id)|first %}
+                        {% if cursada_c and c.comision.ciclolectivo == ciclo %}
+                            <div class="card-asignatura">
+                                <table class="tabla-minimalista">
+                                    <thead>
+                                        <tr>
+                                            <th colspan="{{ c.getEvaluacions()|length + 2 }}">{{ c.asignatura.nombre }} - {{ c.cupof }}</th>
+                                        </tr>
+                                        <tr>
+                                            {% for evaluacion in c.getEvaluacions() %}
+                                                <th>{{ evaluacion.tipo }}<br>{{ evaluacion.fecha ? evaluacion.fecha|date('d/m/Y') : '-' }}</th>
+                                            {% endfor %}
+                                            <th>Correlativa</th>
+                                            <th>Detalles</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            {% for evaluacion in c.getEvaluacions() %}
+                                                {% set nota = cursada_c.notas|filter(n => n.evaluacion.id == evaluacion.id)|first %}
+                                                <td>{{ nota ? nota.calificacion : '-' }}</td>
+                                            {% endfor %}
+                                            <td>
+                                                {% set correlativas = c.asignatura.getCorrelativas() %}
+                                                {% if correlativas|length > 0 %}
+                                                    <ul style="margin:0; padding-left:15px;">
+                                                        {% for corr in correlativas %}
+                                                            <li>{{ corr.correlativa.nombre }} {% if corr.motivo %}({{ corr.motivo }}){% endif %}</li>
+                                                        {% endfor %}
+                                                    </ul>
+                                                {% else %}
+                                                    -
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                <button type="button" onclick="toggleDetalles('detalles_{{ c.id }}_{{ cursada_c.alumno.id }}')">Ver detalles</button>
+                                                <div id="detalles_{{ c.id }}_{{ cursada_c.alumno.id }}" class="detalles-cursada" style="display:none;">
+                                                    <strong>DNI:</strong> {{ cursada_c.alumno.dnipasaporte }}<br>
+                                                    <strong>Condición:</strong> {{ cursada_c.condicion }}<br>
+                                                    <strong>Modalidad:</strong> {{ cursada_c.modalidad }}<br>
+                                                    <strong>Estado:</strong> {{ cursada_c.estado }}
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+
+            {% endif %}
+        {% endif %}
+    {% endfor %}
+</div>
+{% endfor %}
+
+{# ==== Script JS para filtrar ciclos ==== #}
+<script>
+function filtrarCiclo(carreraId, ciclo) {
+    const tablas = document.querySelectorAll(`#tabla-situacion-${carreraId} .tabla-ciclo`);
+    tablas.forEach(tabla => {
+        if(ciclo === 'all' || tabla.dataset.ciclo === ciclo){
+            tabla.style.display = 'block';
+        } else {
+            tabla.style.display = 'none';
+        }
+    });
+}
+
+ function toggleDetalles(id) {
+        const div = document.getElementById(id);
+        if (div.style.display === "none") {
+            div.style.display = "block";
+        } else {
+            div.style.display = "none";
+        }
+    }
+</script>
+
+
+
+        <div id="Modal1" class="modal" style="display: none;">
+            <div class="modal-content">
+                <span class="close" onclick="closeModal1()">&times;</span>
+                <div class="modal-contento">
+                    <div class="info-pair">
+                        <label class="miinfo">Nombre:</label>
+                        <label class="miinfo2 nombre"></label>
+                    </div>
+                    <div class="info-pair">
+                        <label class="miinfo">Apellido:</label>
+                        <label class="miinfo2 apellido"></label>
+                    </div>
+                    <div class="info-pair">
+                        <label class="miinfo">Fecha de Nacimiento:</label>
+                        <label class="miinfo2 fechaNacimiento"></label>
+                    </div>
+                    <div class="info-pair">
+                        <label class="miinfo">DNI:</label>
+                        <label class="miinfo2 dniPasaporte"></label>
+                    </div>
+                    <div class="info-pair">
+                        <label class="miinfo">Género:</label>
+                        <label class="miinfo2 genero"></label>
+                    </div>
+                    <div class="info-pair">
+                        <label class="miinfo">E-Mail:</label>
+                        <label class="miinfo2 email"></label>
+                    </div>
+                    <div class="info-pair">
+                        <label class="miinfo">Teléfono:</label>
+                        <label class="miinfo2 telefono"></label>
+                    </div>
+                    <div class="info-pair">
+                        <label class="miinfo">Partido:</label>
+                        <label class="miinfo2 partido"></label>
+                    </div>
+                    <div class="info-pair">
+                        <label class="miinfo">Calle:</label>
+                        <label class="miinfo2 calle"></label>
+                    </div>
+                    <div class="info-pair">
+                        <label class="miinfo">Número:</label>
+                        <label class="miinfo2 numero"></label>
+                    </div>
+                    <div class="info-pair">
+                        <label class="miinfo">Piso:</label>
+                        <label class="miinfo2 piso"></label>
+                    </div>
+                    <div class="info-pair">
+                        <label class="miinfo">Departamento:</label>
+                        <label class="miinfo2 departamento"></label>
+                    </div>
+                    <div class="info-pair">
+                        <label class="miinfo">Pasillo:</label>
+                        <label class="miinfo2 pasillo"></label>
+                    </div>
+                    <div class="info-pair">
+                        <label class="miinfo">Nacionalidad:</label>
+                        <label class="miinfo2 pais"></label>
+                    </div>
+                    <div class="info-pair">
+                        <label class="miinfo">Localidad:</label>
+                        <label class="miinfo2 localidad"></label>
+                    </div>
+                    <div class="info-pair">
+                        <label class="miinfo">Título Secundaria:</label>
+                        <label class="miinfo2 tituloSec"></label>
+                    </div>
+                    <div class="info-pair">
+                        <label class="miinfo">Escuela Secundaria:</label>
+                        <label class="miinfo2 escuelaSec"></label>
+                    </div>
+                    <div class="info-pair">
+                        <label class="miinfo">Año de Egreso:</label>
+                        <label class="miinfo2 anioEgreso"></label>
+                    </div>
+                    <div id="modalBody-1" class="submodal"></div>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            function openModal(action, asignaturaId = null, tecnicaturaId = null) {
+                let url = '';
+                if (action === 'add') {
+                    url = "{{ path('add_correlativa', { 'asignatura_id': '__asignaturaId__', 'tecnicatura_id': '__tecnicaturaId__' }) }}"
+                        .replace('__asignaturaId__', asignaturaId)
+                        .replace('__tecnicaturaId__', tecnicaturaId);
+                                        fetch(url)
+                    .then(response => response.text())
+                    .then(html => {
+                        document.getElementById('modalCorre').innerHTML = html;
+                        document.getElementById('correlativaModal').style.display = 'block';
+
+                            const correInput = document.getElementById('correlativa_asignatura');
+
+                            // Ocultar label de tecnicatura
+                            const labelCorre = document.querySelector('label[for="correlativa_asignatura"]');
+                            if (labelCorre) {
+                                labelCorre.style.display = 'none';
+                            }
+
+                            if (correInput) { 
+                                correInput.value = asignaturaId;
+                                correInput.setAttribute('readonly', true); // Hacerlo solo lectura -suele no dar resultado al ser opciones desplegadas-
+                                correInput.style.display = 'none'; //ocultar el campo evitando que se edite por el usuario
+                            }
+
+
+                    })
+                    .catch(error => console.error('Error al cargar el contenido del modal:', error));
+
+                } else if (action === 'view') {
+                    url = "{{ path('view_correlativas', { 'asignatura_id': '__asignaturaId__' }) }}"
+                        .replace('__asignaturaId__', asignaturaId);
+                    fetch(url)
+                    .then(response => response.text())
+                    .then(html => {
+                        document.getElementById('modalCorre').innerHTML = html;
+                        document.getElementById('correlativaModal').style.display = 'block';
+                    })
+                    .catch(error => console.error('Error al cargar el contenido del modal:', error));    
+                }
+
+
+                //!!!!!!!!!Crear modal aparte donde elegir asignatura filtrar y reasignar todo auto aqui! para filtrar y evaluar cual materia puede inscribir
+                if (action === 'final') {
+                    url = "{{ path('nuevo_final', ) }}"
+                        ;
+                    fetch(url)
+                    .then(response => response.text())
+                    .then(html => {
+                        document.getElementById('modalCorre').innerHTML = html;
+                        document.getElementById('correlativaModal').style.display = 'block';
+                        //inscripcion_final_fecha     inscripcion_final_alumno_id  inscripcion_final_asignatura_id
+
+                        const fechaInput = document.getElementById('inscripcion_final_fecha');                 
+                        const labelfecha = document.querySelector('label[for="inscripcion_final_fecha"]');
+                        if (labelfecha) {
+                            labelfecha.style.display = 'none';
+                        }
+                        if (fechaInput) {                         
+                            fechaInput.setAttribute('readonly', true); 
+                            fechaInput.style.display = 'none'; 
+                        }
+
+                        const alumnoInput = document.getElementById('inscripcion_final_alumno_id');                 
+                        const labelalumno = document.querySelector('label[for="inscripcion_final_alumno_id"]');
+                        if (labelalumno) {
+                            labelalumno.style.display = 'none';
+                        }
+                        if (alumnoInput) {    
+                            alumnoInput.value = alumnoId;                  
+                            alumnoInput.setAttribute('readonly', true); 
+                            alumnoInput.style.display = 'none'; 
+                        }
+
+
+                    })
+                    .catch(error => console.error('Error al cargar el contenido del modal:', error));    
+                }
+
+                
+
+                if (action === 'clave') {
+                    var userId = '{{ app.user.id }}';
+                    console.log(userId);
+                    url = "{{ path('editar_usuario', { 'id': '__id__' }) }}"
+                        .replace('__id__', userId);
+                    fetch(url)
+                    .then(response => response.text())
+                    .then(html => {
+                        document.getElementById('modalClave').innerHTML = html;
+                        document.getElementById('claveModal').style.display = 'block';
+
+                        //user_email     user_roles       user_password_first (el primer pass)
+                        //user_password_second (repetir el pass) user_nombre user_apellido
+                        
+                        const rolInput = document.getElementById('user_roles');                 
+                        const labelrol = document.querySelector('label[for="user_roles"]');
+                        if (labelrol) {
+                            labelrol.style.display = 'none';
+                        }
+                        if (rolInput) {                         
+                            rolInput.setAttribute('readonly', true); 
+                            rolInput.style.display = 'none'; 
+                        }
+                        const emailInput = document.getElementById('user_email');                 
+                        const labelemail = document.querySelector('label[for="user_email"]');
+                        if (labelemail) {
+                            labelemail.style.display = 'none';
+                        }
+                        if (emailInput) {                         
+                            emailInput.setAttribute('readonly', true); 
+                            emailInput.style.display = 'none'; 
+                        }
+
+                    })
+                    .catch(error => console.error('Error al cargar el contenido del modal:', error));
+                }
+                
+            }
+
+            function closeCorrelativaModal() {
+                document.getElementById('correlativaModal').style.display = 'none';
+                document.getElementById('modalCorre').innerHTML = '';
+            }
+            
+            function closeClaveModal() {
+                document.getElementById('claveModal').style.display = 'none';
+                document.getElementById('modalClave').innerHTML = '';
+            }
+
+
+        </script>
+
+        <!-- Modal  Correlativa -->
+        <div id="correlativaModal" class="modal" style="display: none;">
+            <div class="modal-content">
+                <span class="close" onclick="closeCorrelativaModal()">&times;</span>
+                <div id="modalCorre" class="submodal"></div>
+            </div>
+        </div>
+
+        <!-- Modal Clave -->
+        <div id="claveModal" class="modal" style="display: none;">
+            <div class="modal-content">
+                <span class="close" onclick="closeClaveModal()">&times;</span>
+                <div id="modalClave" class="submodal"></div>
+            </div>
+        </div>
+
+ 
+
+    </div>
+{% endblock %}
+

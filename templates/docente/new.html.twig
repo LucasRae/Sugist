@@ -1,0 +1,19 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Crear Nuevo Docente{% endblock %}
+
+{% block stylesheets %}
+  {{ parent() }}
+  <link rel="stylesheet" href="{{ asset('css/recursos_humanos.css') }}">
+{% endblock %}
+
+{% block body %}
+
+ <div id="body-vistas">
+        <div id="menuRecursosHumanos"> 
+    <h1>Creando Nuevo Docente</h1>
+
+    {{ include('docente/_form.html.twig') }}
+
+    <a href="{{ path('app_docente_index') }}" class="button">Regresar</a>
+{% endblock %}

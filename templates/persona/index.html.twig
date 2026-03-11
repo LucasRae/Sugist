@@ -1,0 +1,65 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Índice de Personas{% endblock %}
+
+{% block stylesheets %}
+  {{ parent() }}
+  <link rel="stylesheet" href="{{ asset('css/recursos_humanos.css') }}">
+{% endblock %}
+
+{% block body %}
+    <div id="body-vistas">
+        <div id="menuRecursosHumanos"> 
+    <h1 id="dynamicTitle">Listado de Personas</h1>
+    <div> <a href="{{ path('app_persona_new') }}" class="button"> Crear Nueva Persona </a> </div>
+    
+        <table class="tabla_home" id="tablaTecnicaturas" border="1">
+        <thead>
+            <tr>
+                <th>Nombre</th>
+                <th>Apellido</th>
+                <th>Fecha de Nacimiento</th>
+                <th>Dni/Pasaporte</th>
+                <th>Género</th>
+                <th>E-Mail</th>
+                <th>Teléfono</th>
+                <th>Partido</th>
+                <th>Calle</th>
+                <th>Número</th>
+                <th>Piso</th>
+                <th>Departamento</th>
+                <th>Pasillo</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for persona in personas %}
+            <tr>
+                <td>{{ persona.id }}</td>
+                <td>{{ persona.nombre }}</td>
+                <td>{{ persona.apellido }}</td>
+                <td>{{ persona.fechaNacimiento ? persona.fechaNacimiento|date('Y-m-d') : '' }}</td>
+                <td>{{ persona.dniPasaporte }}</td>
+                <td>{{ persona.genero }}</td>
+                <td>{{ persona.email }}</td>
+                <td>{{ persona.telefono }}</td>
+                <td>{{ persona.partido }}</td>
+                <td>{{ persona.calle }}</td>
+                <td>{{ persona.numero }}</td>
+                <td>{{ persona.piso }}</td>
+                <td>{{ persona.departamento }}</td>
+                <td>{{ persona.pasillo }}</td>
+                <td>
+                    <a href="{{ path('app_persona_show', {'id': persona.id}) }}" class="button">Mostrar</a>
+                    <a href="{{ path('app_persona_edit', {'id': persona.id}) }}" class="button">Editar</a>
+                </td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="15">No se encontraron registros</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}ExamenAlumno index{% endblock %}
+
+{% block body %}
+    <h1>Listado de Exámenes de Alumnos</h1>
+
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nota</th>
+                <th>Cursada</th>
+                <th>Mesa de Examen</th>
+                <th>Fecha Inscripción</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for examen_alumno in examen_alumnos %}
+            <tr>
+                <td>{{ examen_alumno.id }}</td>
+                <td>{{ examen_alumno.nota ?: 'Sin nota' }}</td>
+                <td>{{ examen_alumno.cursada ?: 'Sin cursada' }}</td>
+                <td>{{ examen_alumno.examenFinalId ?: 'Sin mesa asignada' }}</td>
+                <td>{{ examen_alumno.fechaInscripcion ? examen_alumno.fechaInscripcion|date('Y-m-d H:i') : 'Sin fecha' }}</td>
+                <td>
+                    <a href="{{ path('app_examen_alumno_show', {'id': examen_alumno.id}) }}">Mostrar</a> |
+                    <a href="{{ path('app_examen_alumno_edit', {'id': examen_alumno.id}) }}">Editar</a>
+                </td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="6">No se encontraron registros</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <a href="{{ path('app_examen_alumno_new') }}" class="btn btn-primary mt-3">Crear Nuevo Examen de Alumno</a>
+{% endblock %}

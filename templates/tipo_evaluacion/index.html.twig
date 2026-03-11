@@ -1,0 +1,35 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}TipoEvaluacion index{% endblock %}
+
+{% block body %}
+    <h1>TipoEvaluacion index</h1>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Id</th>
+                <th>Descripcion</th>
+                <th>actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for tipo_evaluacion in tipo_evaluacions %}
+            <tr>
+                <td>{{ tipo_evaluacion.id }}</td>
+                <td>{{ tipo_evaluacion.descripcion }}</td>
+                <td>
+                    <a href="{{ path('app_tipo_evaluacion_show', {'id': tipo_evaluacion.id}) }}">show</a>
+                    <a href="{{ path('app_tipo_evaluacion_edit', {'id': tipo_evaluacion.id}) }}">edit</a>
+                </td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="3">no records found</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <a href="{{ path('app_tipo_evaluacion_new') }}">Create new</a>
+{% endblock %}

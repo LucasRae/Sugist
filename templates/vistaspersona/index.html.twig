@@ -1,0 +1,688 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Carga de Recursos Humanos{% endblock %}
+
+{% block stylesheets %}
+  {{ parent() }}
+  <link rel="stylesheet" href="{{ asset('css/recursos_humanos.css') }}">
+{% endblock %}
+
+{% block javascripts %}
+
+    {{ parent() }}
+
+    {#sesiones, crear y editar personas/docentes/alumnos#}
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Evaluar si `comId` está definido y no es nulo
+            {% if alumnoId is defined and alumnoId is not null %}
+                // Llamar a showCursada con los IDs de cursada y tecnicatura
+                showTable('tablaalumno');
+            {% else %}
+            {% endif %}
+
+            {% if docenteId is defined and docenteId is not null %}
+                showTable('tablaDocentes');
+            {% else %}
+            {% endif %}
+
+            {% if carrerasId is defined and carrerasId is not null %}
+                showTable('tablacarrera');
+            {% else %}
+            {% endif %}
+        });
+
+
+        function showTable(tableId) {
+            const tables = document.querySelectorAll('.tabla_home');
+            const titleElement = document.getElementById('dynamicTitle');
+            tables.forEach(table => {
+                if (table.id === tableId) {
+                    table.style.display = '';
+                } else {
+                    table.style.display = 'none';
+                }
+            });
+
+                // CAMBIAR EL TÍTULO SEGÚN LA TABLA
+            switch(tableId) {
+                case 'tablaalumno':
+                    titleElement.textContent = 'Estudiantes';
+                    break;
+                case 'tablaDocentes':
+                    titleElement.textContent = 'Docentes';
+                    break;
+                case 'tablacarrera':
+                    titleElement.textContent = 'Estudiantes según Carrera';
+                    break;
+                case 'tablaTecnicaturas':
+                    titleElement.textContent = 'Recursos Humanos';
+                    break;
+                default:
+                    titleElement.textContent = 'Recursos Humanos';
+            }
+            
+            const backButton = document.getElementById('backButton');
+            if (tableId === 'tablaTecnicaturas') {
+                backButton.style.display = 'none';
+            } else {
+                backButton.style.display = '';
+            }
+        }
+
+        function openModal1() {
+            const url = "{{ path('crear_persona') }}";
+            // Realizar la solicitud fetch
+            fetch(url)
+                .then(response => response.text())
+                .then(html => {
+                    document.getElementById('modalBody-1').innerHTML = html;
+                    document.getElementById('Modal1').style.display = 'block';
+                    
+                })  
+                .catch(error => console.error('Error al cargar el formulario de edición:', error));
+        }
+
+
+        function openModal3() {
+            const url = "{{ path('crear_docente') }}";
+            // Realizar la solicitud fetch
+            fetch(url)
+                .then(response => response.text())
+                .then(html => {
+                    document.getElementById('modalBody-3').innerHTML = html;
+                    document.getElementById('Modal3').style.display = 'block';
+
+                })  
+                .catch(error => console.error('Error al cargar el formulario de edición:', error));
+        }
+
+
+        function openModal2() {
+            const url = "{{ path('crear_alumno') }}";
+            // Realizar la solicitud fetch
+            fetch(url)
+                .then(response => response.text())
+                .then(html => {
+                    document.getElementById('modalBody-2').innerHTML = html;
+                    document.getElementById('Modal2').style.display = 'block';
+
+                })
+                .catch(error => console.error('Error al cargar el formulario de edición:', error));
+        }
+
+       {# Modal para crear Carreas Alumnos-x-tecnicatura #} 
+       function openModal8() {
+            const url = "{{ path('crear_carreras') }}";
+            // Realizar la solicitud fetch
+            fetch(url)
+                .then(response => response.text())
+                .then(html => {
+                    document.getElementById('modalBody-4').innerHTML = html;
+                    document.getElementById('Modal4').style.display = 'block';
+                    
+                })  
+                .catch(error => console.error('Error al cargar el formulario de edición:', error));
+        }
+
+        function closeModal1() { 
+            document.getElementById('Modal1').style.display = 'none';
+            document.getElementById('modalBody-1').innerHTML = '';
+        }
+        function closeModal2() { 
+            document.getElementById('Modal2').style.display = 'none';
+            document.getElementById('modalBody-2').innerHTML = '';
+        }
+        function closeModal3() { 
+            document.getElementById('Modal3').style.display = 'none';
+            document.getElementById('modalBody-3').innerHTML = '';
+        }
+        function closeModal4() { 
+            document.getElementById('Modal4').style.display = 'none';
+            document.getElementById('modalBody-4').innerHTML = '';
+        }
+
+        {#---- FILTROS DE LA TABLA ESTUDIANTE POR CARRERA ----#}
+
+        function filterCarreraTable() {
+            const table = document.getElementById("tablacarrera");
+            if (!table) return;
+
+            const rows = table.querySelectorAll("tbody tr");
+            const selectedTecnicatura = document.getElementById("filterTecnicatura")?.value.toLowerCase() || '';
+            const selectedEstado = document.getElementById("filterEstado")?.value || '';
+            const searchAlumno = document.getElementById("searchAlumno2")?.value.toLowerCase() || '';
+            const anioIngreso = document.getElementById("searchAnioIngreso")?.value || '';
+            const anioFinalizacion = document.getElementById("searchAnioFinalizacion")?.value || '';
+
+            rows.forEach(row => {
+                const cells = row.cells;
+                if (cells.length < 6) {
+                    row.style.display = "";
+                    return;
+                }
+
+                const estudianteText = cells[0]?.textContent.toLowerCase() || '';
+                const tecnicaturaText = cells[1]?.textContent.toLowerCase() || '';
+                const ingresoText = cells[3]?.textContent.trim() || '';      // Año de ingreso (ej: "2023")
+                const finalizacionText = cells[4]?.textContent.trim() || ''; // Año de finalización (ej: "2025")
+
+                // 🔑 Lógica exacta según tu definición
+                const hasIngreso = ingresoText !== '';
+                const hasFinalizacion = finalizacionText !== '';
+
+                let matchesEstado = true;
+                if (selectedEstado === 'finalizado') {
+                    // Solo los que TIENEN fecha de finalización (sin importar si tienen ingreso)
+                    matchesEstado = hasFinalizacion;
+                } else if (selectedEstado === 'no_finalizado') {
+                    // Los que TIENEN ingreso PERO NO tienen finalización
+                    matchesEstado = hasIngreso && !hasFinalizacion;
+                }
+
+                const matchesSearch = searchAlumno === '' || estudianteText.includes(searchAlumno);
+                const matchesTecnicatura = selectedTecnicatura === '' || tecnicaturaText.includes(selectedTecnicatura);
+                const matchesIngreso = anioIngreso === '' || ingresoText.includes(anioIngreso);
+                const matchesFinalizacion = anioFinalizacion === '' || finalizacionText.includes(anioFinalizacion);
+
+                if (matchesSearch && matchesTecnicatura && matchesEstado && matchesIngreso && matchesFinalizacion) {
+                    row.style.display = "";
+                } else {
+                    row.style.display = "none";
+                }
+            });
+        }
+        
+        function openModal4(AluId) {
+            // Generar la URL con los IDs correctos
+            const url = "{{ path('editar_alumno', { 'id': '__id__' }) }}"
+                .replace('__id__', AluId);
+            // Realizar la solicitud fetch
+            fetch(url)
+                .then(response => response.text())
+                .then(html => {
+                    document.getElementById('modalBody-1').innerHTML = html;
+                    document.getElementById('Modal1').style.display = 'block';
+
+                    const alumnoInput = document.getElementById('alumno_persona');                 
+                    // Ocultar label de persona
+                    const labelalumno = document.querySelector('label[for="alumno_persona"]');
+                    if (labelalumno) {
+                        labelalumno.style.display = 'none';
+                    }
+                    if (alumnoInput) {  //aqui evaluo la tec id de la posicion donde estoy y guardo en el input                       
+                        alumnoInput.setAttribute('readonly', true); // Hacerlo solo lectura -suele no dar resultado al ser opciones desplegadas-
+                        alumnoInput.style.display = 'none'; //ocultar el campo evitando que se edite por el usuario
+                    }
+
+
+                })  
+                .catch(error => console.error('Error al cargar el formulario de edición:', error));
+        }
+
+        function openModal5(DocId) {
+            // Generar la URL con los IDs correctos
+            const url = "{{ path('editar_docente', { 'id': '__id__' }) }}"
+                .replace('__id__', DocId);
+            // Realizar la solicitud fetch
+            fetch(url)
+                .then(response => response.text())
+                .then(html => {
+                    document.getElementById('modalBody-1').innerHTML = html;
+                    document.getElementById('Modal1').style.display = 'block';
+
+                    const docenteInput = document.getElementById('docente_persona');                 
+                    // Ocultar label de persona
+                    const labelpersona = document.querySelector('label[for="docente_persona"]');
+                    if (labelpersona) {
+                        labelpersona.style.display = 'none';
+                    }
+                    if (docenteInput) {  //aqui evaluo la tec id de la posicion donde estoy y guardo en el input                       
+                        docenteInput.setAttribute('readonly', true); // Hacerlo solo lectura -suele no dar resultado al ser opciones desplegadas-
+                        docenteInput.style.display = 'none'; //ocultar el campo evitando que se edite por el usuario
+                    }
+                })  
+                .catch(error => console.error('Error al cargar el formulario de edición:', error));
+        }
+
+        
+        function openModal6(PerId) {
+            // Generar la URL con los IDs correctos
+            const url = "{{ path('editar_persona', { 'id': '__id__' }) }}"
+                .replace('__id__', PerId);
+            // Realizar la solicitud fetch
+            fetch(url)
+                .then(response => response.text())
+                .then(html => {
+                    document.getElementById('modalBody-1').innerHTML = html;
+                    document.getElementById('Modal1').style.display = 'block';
+
+
+                })  
+                .catch(error => console.error('Error al cargar el formulario de edición:', error));
+        }
+
+
+        function openModal7(CarrId) {
+            // Generar la URL con los IDs correctos
+            const url = "{{ path('editar_carreras', { 'id': '__id__' }) }}"
+                .replace('__id__', CarrId);
+            // Realizar la solicitud fetch
+            fetch(url)
+                .then(response => response.text())
+                .then(html => {
+                    document.getElementById('modalBody-1').innerHTML = html;
+                    document.getElementById('Modal1').style.display = 'block';
+
+                    const estudianteInput = document.getElementById('carreras_estudiante_id');                 
+                    const labelestudiante = document.querySelector('label[for="carreras_estudiante_id"]');
+                    if (labelestudiante) {
+                        labelestudiante.style.display = 'none';
+                    }
+                    if (estudianteInput) {  //aqui evaluo la tec id de la posicion donde estoy y guardo en el input                       
+                        estudianteInput.setAttribute('readonly', true); // Hacerlo solo lectura -suele no dar resultado al ser opciones desplegadas-
+                        estudianteInput.style.display = 'none'; //ocultar el campo evitando que se edite por el usuario
+                    }
+
+                    const tecnicaturaInput = document.getElementById('carreras_tecnicatura_id');                 
+                    const labeltecnicatura = document.querySelector('label[for="carreras_tecnicatura_id"]');
+                    if (labeltecnicatura) {
+                        labeltecnicatura.style.display = 'none';
+                    }
+                    if (tecnicaturaInput) {  //aqui evaluo la tec id de la posicion donde estoy y guardo en el input                       
+                        tecnicaturaInput.setAttribute('readonly', true); // Hacerlo solo lectura -suele no dar resultado al ser opciones desplegadas-
+                        tecnicaturaInput.style.display = 'none'; //ocultar el campo evitando que se edite por el usuario
+                    }
+
+
+                })  
+                .catch(error => console.error('Error al cargar el formulario de edición:', error));
+        }
+
+
+    </script>
+
+    {#Busquedas en la tabla personas#}    
+    <script>
+        function filterPersona() {
+            let searchPersona = document.getElementById("searchPersona").value.toLowerCase();
+            let table = document.getElementById("tablapersonas");
+            let rows = table.getElementsByTagName("tr");
+            for (let i = 2; i < rows.length; i++) {
+                let cells = rows[i].getElementsByTagName("td");
+                if (cells.length > 0) {
+                    let persona = (cells[0].textContent + " " +
+                    cells[1].textContent + " " +
+                    cells[2].textContent).toLowerCase();
+                    if (persona.includes(searchPersona)) {
+                        rows[i].style.display = "";
+                        } else {
+                        rows[i].style.display = "none";
+                    }
+                }
+            }
+        }
+    </script> 
+    
+    {#Busquedas en la tabla Docentes#}    
+    <script>
+        function filterDocenteaqui() {
+            let searchDocente = document.getElementById("searchDocente").value.toLowerCase();
+            let table = document.getElementById("tablaDocentes");
+            let rows = table.getElementsByTagName("tr");
+            for (let i = 2; i < rows.length; i++) {
+                let cells = rows[i].getElementsByTagName("td");
+                if (cells.length > 0) {
+                    let docente = cells[0].textContent.toLowerCase();
+                    if (docente.includes(searchDocente)) {
+                        rows[i].style.display = "";
+                    } else {
+                        rows[i].style.display = "none";
+                    }
+                }
+            }
+        }
+
+    </script>    
+
+    {#Busquedas en la tabla Alumnos#}    
+    <script>
+        function filterAlumnoaqui() {
+            let searchAlumno = document.getElementById("searchAlumno").value.toLowerCase();
+            let table = document.getElementById("tablaalumno");
+            let rows = table.getElementsByTagName("tr");
+            for (let i = 2; i < rows.length; i++) {
+                let cells = rows[i].getElementsByTagName("td");
+                if (cells.length > 0) {
+                    let alumno = cells[0].textContent.toLowerCase();
+                    if (alumno.includes(searchAlumno)) {
+                        rows[i].style.display = "";
+                    } else {
+                        rows[i].style.display = "none";
+                    }
+                }
+            }
+        }
+
+    </script>   
+
+    {#Busquedas en la tabla Carrera/s#}    
+    <script>
+        function filterAlumno2aqui() {
+            let searchAlumno = document.getElementById("searchAlumno2").value.toLowerCase();
+            let table = document.getElementById("tablacarrera");
+            let rows = table.getElementsByTagName("tr");
+            for (let i = 2; i < rows.length; i++) {
+                let cells = rows[i].getElementsByTagName("td");
+                if (cells.length > 0) {
+                    let alumno = cells[0].textContent.toLowerCase();
+                    if (alumno.includes(searchAlumno)) {
+                        rows[i].style.display = "";
+                    } else {
+                        rows[i].style.display = "none";
+                    }
+                }
+            }
+        }
+    </script>  
+
+            {#FILTROS DE MODALES#}
+        {#Filtros modales Estudiante y Docente#}
+                <script>
+                function filterEstudiante() {
+                    let searchNombre = document.getElementById("searchEstudiante").value.toLowerCase();
+                    let dropdown = document.getElementById("alumno_persona"); 
+                    let options = dropdown.getElementsByTagName("option");
+                    for (let i = 0; i < options.length; i++) {
+                        let optionText = options[i].textContent.toLowerCase();
+                        if (optionText.includes(searchNombre)) {
+                            options[i].style.display = ""; 
+                        } else {
+                            options[i].style.display = "none"; 
+                        }
+                    }
+                }
+
+                
+                function filterDocente() {
+                    let searchNombre = document.getElementById("searchDocenteModal").value.toLowerCase();
+                    let dropdown = document.getElementById("docente_persona"); 
+                    let options = dropdown.getElementsByTagName("option");
+                    for (let i = 0; i < options.length; i++) {
+                        let optionText = options[i].textContent.toLowerCase();
+                        if (optionText.includes(searchNombre)) {
+                            options[i].style.display = ""; 
+                        } else {
+                            options[i].style.display = "none"; 
+                        }
+                    }
+                }
+            function filterCestudiantes() {
+                let searchNombre = document.getElementById("searchCarrerasEstudiantes").value.toLowerCase();
+                let dropdown = document.getElementById("carreras_estudiante_id"); 
+                let options = dropdown.getElementsByTagName("option");
+                
+                for (let i = 0; i < options.length; i++) {
+                    let optionText = options[i].textContent.toLowerCase();
+                    if (optionText.includes(searchNombre)) {
+                        options[i].style.display = ""; 
+                    } else {
+                        options[i].style.display = "none"; 
+                    }
+                }
+            }
+
+            function filterCtecnicaturas() {
+                let searchNombre = document.getElementById("searchCarrerasTecnicaturas").value.toLowerCase();
+                let dropdown = document.getElementById("carreras_tecnicatura_id"); 
+                let options = dropdown.getElementsByTagName("option");
+                
+                for (let i = 0; i < options.length; i++) {
+                    let optionText = options[i].textContent.toLowerCase();
+                    if (optionText.includes(searchNombre)) {
+                        options[i].style.display = ""; 
+                    } else {
+                        options[i].style.display = "none"; 
+                    }
+                }
+            }
+
+    </script>
+{% endblock %}
+
+{% block body %}
+
+    <div id="body-vistas">
+        <div id="menuRecursosHumanos"> 
+        <h1 id="dynamicTitle">Recursos Humanos</h1>
+        <table class="tabla_home" id="tablaTecnicaturas" border="1">
+            <thead>
+                <tr>
+                    <th>Estudiantes</th>
+                    <th>Docentes</th>
+                    <th>Estudiantes según Carrera</th>
+                </tr>
+            </thead>
+            <tbody>
+                    <tr>
+                        <td>
+                            <button class="button" onclick="showTable('tablaalumno')">Ver</button>
+                            <button onclick="openModal2()" class="button">Crear</button>
+                        </td>
+                        <td>
+                            <button class="button" onclick="showTable('tablaDocentes')">Ver</button>
+                            <button onclick="openModal3()" class="button">Crear</button>
+                        </td>
+                        <td>
+                            <button class="button" onclick="showTable('tablacarrera')">Ver</button>
+                            <button onclick="openModal8()" class="button">Crear</button>
+                        </td>
+
+                    </tr>
+                </tbody>   
+        </table>
+
+        {# Botón de regreso #}
+        <button id="backButton" class="button" onclick="showTable('tablaTecnicaturas')" style="display: none;"> ← Regresar </button>
+
+        {# Docentes Vistas #}
+        <table id="tablaDocentes" class="tabla_home" style="display: none;" border="1">
+            <thead>
+                <tr>
+                    <th colspan="3">
+                        Buscar Docente por Nombre, Apellido o DNI
+                        <input type="text" id="searchDocente" onkeyup="filterDocenteaqui()" placeholder="Buscar Docente...">
+                    </th>
+                </tr>
+                <tr>
+                    <th>Docente</th>
+                    <th>Foja</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for docente in docentes %}
+                <tr>
+                    <td>{{ docente }}</td>
+                    <td>{{ docente.foja}}</td>
+                    <td>
+                        <button class="button" onclick="openModal5({{ docente.id }})" >Editar</button>
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="3">No se encontraron registros</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+
+
+        {# Estudiantes Vistas #}
+        <table id="tablaalumno" class="tabla_home" style="display: none;" border="1">
+            <thead>
+                <tr>
+                    <th colspan="5">
+                        Buscar Estudiante por Nombre, Apellido o DNI
+                        <input type="text" id="searchAlumno" onkeyup="filterAlumnoaqui()" placeholder="Buscar Estudiante...">
+                    </th>
+                </tr>
+                <tr>
+                    <th>Estudiante</th>
+                    <th>Título Secundaria</th>
+                    <th>Escuela Secundaria</th>
+                    <th>Año de Egreso</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for alumno in alumnos %}
+                <tr>
+                    <td>{{ alumno }}</td>
+                    <td>{{ alumno.tituloSec }}</td>
+                    <td>{{ alumno.escuelaSec }}</td>
+                    <td>{{ alumno.anioEgreso }}</td>
+                    <td>
+                        <button class="button" onclick="openModal4({{ alumno.id }})" >Editar</button>
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="5">No se encontraron registros</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+
+        {# Carrera/s Vistas #}
+        <table id="tablacarrera" class="tabla_home" style="display: none;" border="1">
+            <thead>
+                <tr>
+                    <th colspan="6">
+                        Buscar Estudiante por Nombre, Apellido o DNI
+                        <input type="text" id="searchAlumno2" onkeyup="filterAlumno2aqui()" placeholder="Buscar Estudiante...">
+                        <div>
+                        <span style="margin-left: 20px;">Buscar por Año de Ingreso</span>
+                        <input type="number" id="searchAnioIngreso" onkeyup="filterCarreraTable()" placeholder="Ej: 2023" min="2020" max="2030" style="width: 80px;">
+                        <span style="margin-left: 10px;">Busca por Año de Finalización</span>
+                        <input type="number" id="searchAnioFinalizacion" onkeyup="filterCarreraTable()" placeholder="Ej: 2024" min="2020" max="2030" style="width: 80px;">
+                        
+                        <!-- Filtro por Carrera -->
+                            <select id="filterTecnicatura" onchange="filterCarreraTable()">
+                                <option value="">Todas las Carreras</option>
+                                {% for tec in tecnicaturas_unicas|sort((a, b) => a.nombre <=> b.nombre) %}
+                                    <option value="{{ tec.nombre }}">{{ tec.nombre }}</option>
+                                {% endfor %}
+                            </select>
+
+                        <!-- Filtro por estado -->
+                            <select id="filterEstado" onchange="filterCarreraTable()">
+                                <option value="">Todos los Estudiantes</option>
+                                <option value="finalizado">Finalizados</option>
+                                <option value="no_finalizado">No Finalizados</option>
+                            </select>
+                        
+                        </div>
+                    </th>
+                </tr>
+                <tr>
+                    <th>Estudiante</th>
+                    <th>Carrera</th>
+                    <th>Estado</th>
+                    <th>Año de Ingreso</th>
+                    <th>Año de Finalización</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for carrera in carreras %}
+                <tr>
+                    <td>{{ carrera.getestudianteId() }}</td>
+                    <td>{{ carrera.gettecnicaturaId() }}</td>
+                    <td>{{ carrera.estado ? '' : 'Regular' }}</td>
+                    <td>{{ carrera.inicio ? carrera.inicio|date('Y') : '' }}</td>
+                    <td>{{ carrera.fin ? carrera.fin|date('Y') : '' }}</td>    
+                    <td>
+                        <button class="button" onclick="openModal7({{ carrera.id }})" >Editar</button>
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="5">No se encontraron registros</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+
+
+
+        <!-- Modal1 Crear persona y editar varios!!!-->
+        <div id="Modal1" class="modal" style="display: none;">
+            <div class="modal-content">
+                <div class="modal-content1">
+                    <span class="close" onclick="closeModal1()">&times;</span>
+                    <div id="modalBody-1" class="submodal"></div>
+                </div>
+            </div>    
+        </div>
+
+        <!-- Modal2 para crear Estudiantes!!!-->
+        <div id="Modal2" class="modal" style="display: none;">
+            <div class="modal-content">
+                <label> REGISTRANDO ESTUDIANTE </label>
+                <div id="modal-cursadas">
+                    <div id="searchsEs" class="search-container">
+                        <label> Buscar Persona </label>
+                        <input type="text" id="searchEstudiante" onkeyup="filterEstudiante()" placeholder="Filtro de personas...">
+                    </div>
+
+                    <div class="modal-content4">
+                        <span class="close" onclick="closeModal2()">&times;</span>
+                        <div id="modalBody-2" class="submodal"></div>
+                        <button onclick= "closeModal2(); openModal1();" class="button">Crear Persona</button>
+                    </div>  
+                    </div>
+                </div>
+            </div>    
+        </div>
+        
+        <!-- Modal3 para crear Docente!!! -->
+        <div id="Modal3" class="modal" style="display: none;">
+            <div class="modal-content">
+                <label> REGISTRANDO DOCENTE </label>
+                <div id="modal-cursadas">
+                    <div id="searchsEs" class="search-container">
+                        <label> Buscar Persona </label>
+                        <input type="text" class="busca" id="searchDocenteModal" onkeyup="filterDocente()" placeholder="Filtro de personas...">
+                    </div>
+                    <div class="modal-content4">
+                        <span class="close" onclick="closeModal3()">&times;</span>
+                        <div id="modalBody-3" class="submodal"></div>
+                        <button onclick="closeModal3(); openModal1();" class="button">Crear Persona</button>
+                    </div>
+                </div>
+            </div>    
+        </div>
+
+
+        <!-- Modal4 para crear Carreras!!!-->
+        <div id="Modal4" class="modal" style="display: none;">
+            <div class="modal-content">
+                <div id="modal-cursadas">
+                    <label> REGISTRANDO ESTUDIANTE EN CARRERA </label>
+                    <div id="searchsEs" class="search-container">
+                        <label> Buscar Estudiante </label>
+                        <input type="text" class="busca" id="searchCarrerasEstudiantes" onkeyup="filterCestudiantes()" placeholder="Filtro de estudiantes...">
+                        <label> Buscar Carrera </label>
+                        <input type="text" class="busca" id="searchCarrerasTecnicaturas" onkeyup="filterCtecnicaturas()" placeholder="Filtro de carreras...">
+                    </div>
+                    <div class="modal-content4">
+                        <span class="close" onclick="closeModal4()">&times;</span>
+                        <div id="modalBody-4" class="submodal"></div>
+                    </div>
+                </div>
+            </div>    
+        </div>
+
+    </div>
+{% endblock %}

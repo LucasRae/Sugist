@@ -1,0 +1,40 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Índice de Roles{% endblock %}
+
+{% block stylesheets %}
+  {{ parent() }}
+  <link rel="stylesheet" href="{{ asset('css/recursos_humanos.css') }}">
+{% endblock %}
+
+{% block body %}
+    <div id="body-vistas">
+            <div id="menuRecursosHumanos"> 
+        <h1 id="dynamicTitle">Listado de Roles</h1>
+        <div> <a href="{{ path('app_rol_new') }}" class="button"> Crear Nuevo Rol </a> </div>
+
+        <table class="tabla_home" id="tablaTecnicaturas" border="1">
+            <thead>
+                <tr>
+                    <th>Nombre</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for rol in rols %}
+                <tr>
+                    <td>{{ rol.nombre }}</td>
+                    <td>
+                        <a href="{{ path('app_rol_show', {'id': rol.id}) }}" class="button">Mostrar</a>
+                        <a href="{{ path('app_rol_edit', {'id': rol.id}) }}" class="button">Editar</a>
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="3">No se encontraron registros</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+
+{% endblock %}

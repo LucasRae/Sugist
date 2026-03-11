@@ -1,0 +1,558 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mesas de Finales{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script>
+        // Navegación y filtros
+        function showTecnicaturas() {
+            document.querySelectorAll('.tabla_home').forEach(t => t.style.display = '');
+            document.querySelectorAll('.tabla_comision, .tabla_cursada, .tabla_curso_cursada').forEach(t => t.style.display = 'none');
+        }
+        function showComision(tecnicaturaId) {
+            document.querySelectorAll('.tabla_home').forEach(t => t.style.display = 'none');
+            document.querySelectorAll('.tabla_comision').forEach(t => t.style.display = 'none');
+            document.querySelectorAll('.tabla_cursada, .tabla_curso_cursada').forEach(t => t.style.display = 'none');
+            let tabla = document.getElementById('tablaComision_' + tecnicaturaId);
+            if (tabla) tabla.style.display = '';
+        }
+        function showCursada(comisionId, tecnicaturaId) {
+            document.querySelectorAll('.tabla_home, .tabla_comision').forEach(t => t.style.display = 'none');
+            document.querySelectorAll('.tabla_cursada').forEach(t => t.style.display = 'none');
+            document.querySelectorAll('.tabla_curso_cursada').forEach(t => t.style.display = 'none');
+            let tabla = document.getElementById('tablaCursada_' + comisionId);
+            if (tabla) tabla.style.display = '';
+        }
+        function showCursoCursada(comisionId, tecnicaturaId, asignaturaId, cursoId) {
+            document.querySelectorAll('.tabla_home, .tabla_comision, .tabla_cursada').forEach(t => t.style.display = 'none');
+            document.querySelectorAll('.tabla_curso_cursada').forEach(t => t.style.display = 'none');
+            let tabla = document.getElementById('tablaCursoCursada_' + comisionId + '_' + asignaturaId + '_' + cursoId);
+            if (tabla) tabla.style.display = '';
+        }
+        function showMesasFinales(comisionId, asignaturaId, cursoId) {
+            document.querySelectorAll('.tabla_home, .tabla_comision, .tabla_cursada, .tabla_curso_cursada').forEach(t => t.style.display = 'none');
+            document.querySelectorAll('.tabla_mesas_finales').forEach(t => t.style.display = 'none');
+            let tabla = document.getElementById('tablaMesasFinales_' + comisionId + '_' + asignaturaId + '_' + cursoId);
+            if (tabla) tabla.style.display = '';
+        }
+        function showInscriptos(mesaId, comisionId, asignaturaId, cursoId) {
+            // Ocultamos todas las demás tablas
+            document.querySelectorAll('.tabla_home, .tabla_comision, .tabla_cursada, .tabla_curso_cursada, .tabla_mesas_finales')
+                    .forEach(t => t.style.display = 'none');
+
+            // Mostramos la tabla de inscriptos correspondiente
+            let tabla = document.getElementById('tablaInscriptos_' + mesaId + '_' + comisionId + '_' + asignaturaId + '_' + cursoId);
+            if (tabla) tabla.style.display = '';
+        }
+        function filterTableTecnicatura() {
+            let searchNombre = document.getElementById("searchNombre").value.toLowerCase();
+            let searchReso = document.getElementById("searchResolucion").value.toLowerCase();
+            let table = document.getElementById("tablaTecnicaturas");
+            let rows = table.getElementsByTagName("tr");
+            for (let i = 1; i < rows.length; i++) {
+                let cells = rows[i].getElementsByTagName("td");
+                if (cells.length < 2) continue;
+                let nombre = cells[0].textContent.toLowerCase();
+                let resolucion = cells[1].textContent.toLowerCase();
+                if (nombre.includes(searchNombre) && resolucion.includes(searchReso)) {
+                    rows[i].style.display = "";
+                } else {
+                    rows[i].style.display = "none";
+                }
+            }
+        }
+        //Modales
+      function cargarDocentes() {
+    // Usa la misma ruta que probaste en el navegador y funcionó
+    const rutadocentes = "/local/public/api/docentes";
+    
+    fetch(rutadocentes)
+        .then(res => res.json())
+        .then(data => {
+            const presidenteSelect = document.getElementById('examenfinal_presidente');
+            const vocal1Select = document.getElementById('examenfinal_vocal1');
+            const vocal2Select = document.getElementById('examenfinal_vocal2');
+
+            if (!presidenteSelect || !vocal1Select || !vocal2Select) return;
+
+            const presidenteActual = presidenteSelect.value;
+
+            // Limpiar
+            [presidenteSelect, vocal1Select, vocal2Select].forEach(s => s.innerHTML = '');
+
+            // Placeholder para vocales
+            vocal1Select.add(new Option('Seleccione...', ''));
+            vocal2Select.add(new Option('Seleccione...', ''));
+
+            // Agregar docentes
+            data.forEach(d => {
+                presidenteSelect.add(new Option(d.nombre, d.id));
+                vocal1Select.add(new Option(d.nombre, d.id));
+                vocal2Select.add(new Option(d.nombre, d.id));
+            });
+
+            // Restaurar presidente
+            if (presidenteActual) {
+                presidenteSelect.value = presidenteActual;
+                presidenteSelect.disabled = true;
+                presidenteSelect.style.backgroundColor = '#e9ecef';
+            }
+        })
+        .catch(err => console.error('Error:', err));
+}
+
+    // Evitar duplicados entre presidente y vocales
+    function actualizarOpciones() {
+        const presidenteSelect = document.getElementById('examenfinal_presidente');
+        const vocal1Select = document.getElementById('examenfinal_vocal1');
+        const vocal2Select = document.getElementById('examenfinal_vocal2');
+
+        const selects = [presidenteSelect, vocal1Select, vocal2Select];
+
+        selects.forEach(select => {
+            Array.from(select.options).forEach(option => {
+                option.disabled = false;
+            });
+        });
+
+        const valores = selects.map(s => s.value).filter(v => v !== '');
+
+        selects.forEach(select => {
+            Array.from(select.options).forEach(option => {
+                if (valores.includes(option.value) && select.value !== option.value) {
+                    option.disabled = true;
+                }
+            });
+        });
+    }
+
+    // Escuchar cambios para actualizar duplicados en tiempo real
+    ['examenfinal_presidente','examenfinal_vocal1','examenfinal_vocal2'].forEach(id => {
+        const select = document.getElementById(id);
+        if(select){
+            select.addEventListener('change', actualizarOpciones);
+        }
+    });
+
+    // Manejo del submit por fetch
+    document.getElementById('form-crea-MiMesa').addEventListener('submit', function(e){
+        e.preventDefault();
+        const form = e.target;
+        fetch(form.action, {
+            method: 'POST',
+            body: new FormData(form)
+        })
+        .then(res => res.json())
+        .then(data => {
+            if(data.success){
+                alert('Mesa creada correctamente');
+                window.location.href = data.redirect;
+            } else if(data.errors){
+                alert('Errores: ' + data.errors.join(', '));
+            }
+        })
+        .catch(err => console.error('Error al enviar formulario:', err));
+    });
+      function openModal(url, action) {
+        fetch(url)
+            .then(res => res.text())
+            .then(html => {
+                document.getElementById('modalMesa').innerHTML = html;
+                document.getElementById('MesaModal').style.display = 'block';
+
+                if(action === 'mesa'){
+                    cargarDocentes();      
+                    initMesaFormJS(); 
+                }
+                if(action === 'inscripto'){
+                    initInscriptoFormJS();
+                }
+                if(action === 'notaFinal'){
+                    initNotaFinalFormJS(); 
+                }
+            })
+            .catch(err => console.error('Error al cargar el modal:', err));
+    }
+
+   
+    function closeMesaModal() {
+        document.getElementById('MesaModal').style.display = 'none';
+        document.getElementById('modalMesa').innerHTML = '';
+    }
+
+    function initInscriptoFormJS() {
+        const modal = document.getElementById('modalMesa');
+        const form = modal.querySelector('form');
+        if (!form) {
+            console.warn('Formulario de inscripción no encontrado');
+            return;
+        }
+
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const formData = new FormData(form);
+
+            fetch(form.action, {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if(data.success) {
+                    alert(data.message || 'Alumnos inscriptos correctamente');
+                    closeMesaModal();
+                    location.reload();
+                } else if(data.errors) {
+                    alert('Errores:\n' + data.errors.join('\n'));
+                }
+            })
+            .catch(err => {
+                console.error('Error al procesar la inscripción:', err);
+                alert('Error al procesar la inscripción');
+            });
+        });
+    }
+
+    function initNotaFinalFormJS() {
+        const form = document.getElementById('form-crea-MiNotaFinal');
+        if (!form) return;
+
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            fetch(form.action, {
+                method: 'POST',
+                body: new FormData(form)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if(data.success) {
+                    alert('Nota guardada correctamente');
+                    closeMesaModal();
+                    location.reload();
+                } else {
+                    alert('Error al guardar la nota');
+                }
+            })
+            .catch(err => console.error('Error:', err));
+        });
+    }
+
+        // Exponer funciones para botones
+        window.openMesaModal = openModal;
+        window.closeMesaModal = closeMesaModal;
+    </script>
+{% endblock %}
+
+{% block body %}
+    <div id="body-vistas">
+        <h1 id="vistas">Mesas de Finales {{ cicloLectivo }}</h1>
+        <div id="searchs" class="search-container">
+            <label for="searchNombre">Buscar por Nombre:</label>
+            <input type="text" id="searchNombre" onkeyup="filterTableTecnicatura()" placeholder="Buscar por nombre...">
+            <label for="searchResolucion">Buscar por Resolucion:</label>
+            <input type="text" id="searchResolucion" onkeyup="filterTableTecnicatura()" placeholder="Buscar por resolucion...">
+        </div>
+
+        <!-- TABLA DE TECNICATURAS PARA ACCEDER A COMISIONES -->
+        <table class="tabla_home" id="tablaTecnicaturas" border="1">
+            <thead>
+                <tr>
+                    <th>Nombre</th>
+                    <th>Número de Resolución</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for tecnicatura in tecnicaturas %}
+                    <tr>
+                        <td>{{ tecnicatura.nombre }}</td>
+                        <td>{{ tecnicatura.numeroResolucion }}</td>
+                        <td>
+                            <button onclick="showComision({{ tecnicatura.id }})" class="btn-primary">Ir</button>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="3">No se encontraron registros</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <!-- FIN DE LA TABLA DE TECNICATURAS-->
+
+        <!-- TABLA DE COMISIONES -->
+        {% for tecnicatura in tecnicaturas %}
+            <table id="tablaComision_{{ tecnicatura.id }}" class="tabla_comision" style="display: none;" border="1">
+                <thead>
+                    <tr>
+                        <th colspan="5" style="text-align: center;">
+                            <button type="button" onclick="showTecnicaturas()" class="btn btn-secondary">
+                                Volver a Tecnicaturas
+                            </button>
+                        </th>
+                    </tr>
+                    <tr>
+                        <th colspan="5">{{ tecnicatura.nombre }} - Comisiones {{ cicloLectivo }}</th>
+                    </tr>
+                    <tr>
+                        <th>Año</th>
+                        <th>Comisión</th>
+                        <th>Estado</th>
+                        <th>Turno</th>
+                        <th>Cursos</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% set comisionesFiltradas = tecnicatura.comision|filter(c => c.cicloLectivo == cicloLectivo) %}
+                    {% set comisionesOrdenadas = comisionesFiltradas|sort((a, b) => a.anio <=> b.anio) %}
+                    {% if comisionesOrdenadas is not empty %}
+                        {% for comision in comisionesOrdenadas %}
+                            <tr>
+                                <td>{{ comision.anio }}</td>
+                                <td>{{ comision.comision }}</td>
+                                <td>{{ comision.estado ? 'Activo' : 'Inactivo' }}</td>
+                                <td>{{ comision.turno }}</td>
+                                <td>
+                                    <button onclick="showCursada({{ comision.id }}, {{ tecnicatura.id }})" class="btn-primary">Ir a Cursos</button>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="6" style="text-align: center;">No hay comisiones registradas para el ciclo {{ cicloLectivo }}</td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        {% endfor %}
+        <!-- FIN TABALA COMISIONES -->
+
+        <!-- TABLA DE CURSADA -->
+        {% for comision in comisiones %}
+        <table id="tablaCursada_{{ comision.id }}" class="tabla_cursada" style="display: none;" border="1">
+            <thead>
+                <tr>
+                    <th colspan="7" style="text-align: center;">
+                        <button type="button" onclick="showComision({{ comision.tecnicatura.id }})" class="btn btn-secondary">
+                            Volver a Comisiones
+                        </button>
+                    </th>
+                </tr>
+                <tr>
+                    <th colspan="3">{{ comision.tecnicatura }} -Cursos-</th>
+                    <th colspan="3"> Año: {{ comision.anio }} Comisión: {{ comision.comision }}</th>
+                </tr>
+                <tr>
+                    <th>Asignatura</th>
+                    <th>Horario</th>
+                    <th>Docente</th>
+                    <th colspan="3">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% set asignaturas_encontradas = false %}
+                {% for asignatura in comision.tecnicatura.asignatura %}
+                    {% if asignatura.anio == comision.anio %}
+                        {% set asignaturas_encontradas = true %}
+                        {% for curso in cursos %}
+                            {% if curso.asignatura.id == asignatura.id and curso.comision.id == comision.id %}
+                                <tr>
+                                    <td>{{ asignatura.nombre }}</td>
+                                    <td>
+                                        {% if curso.horarios|length > 0 %}
+                                            <ul>
+                                                {% for horario in curso.horarios %}
+                                                    <li>{{ horario.dia }}: {{ horario.horarioInicio }} - {{ horario.horarioFin }} </li>
+                                                {% endfor %}
+                                            </ul>
+                                        {% else %}
+                                            <span>Sin horario asignado</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if curso.cursadaDocentes|length > 0 %}
+                                            <ul>
+                                                {% for cursada in curso.cursadaDocentes %}
+                                                    <li>
+                                                        {{ cursada.revista.docente.persona.apellido }}, {{ cursada.revista.docente.persona.nombre }}
+                                                        (Desde: {{ cursada.revista.toma|date('d/m/Y') }})
+                                                        {% if cursada.revista.cese %} hasta {{ cursada.revista.cese|date('d/m/Y') }}{% endif %}
+                                                        {% if cursada.licencia %}
+                                                            <span class="text-danger">(En licencia)</span>
+                                                        {% else %}
+                                                            <span class="text-success">(Activo)</span>
+                                                        {% endif %}
+                                                    </li>
+                                                {% endfor %}
+                                            </ul>
+                                        {% else %}
+                                            <span>Sin docente asignado</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                     <button onclick="openModal('{{ path('crear_mesa_form', {'curso_id': curso.id}) }}', 'mesa')">
+                                          Crear Mesa
+                                     </button>
+                                    </td>
+                                    <td>
+                                        <button type="button" 
+                                                onclick="showMesasFinales({{ curso.comision.id }}, {{ curso.asignatura.id }}, {{ curso.id }})" 
+                                                class="btn btn-secondary">
+                                            Ver Mesa Final
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Cupof:</strong> {{ curso.cupof }}<br></td>
+                                    <td colspan="4"></td>
+                                </tr>
+                            {% endif %}
+                        {% endfor %}
+                    {% endif %}
+                {% endfor %}
+                {% if not asignaturas_encontradas %}
+                    <tr>
+                        <td>No se encontraron registros</td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+        {% endfor %}
+        <!-- FIN DE TABLA CURSADA-->
+
+        <!-- TABLA DE MESAS FINALES -->
+        {% for curso in cursos %}
+            <table id="tablaMesasFinales_{{ curso.comision.id }}_{{ curso.asignatura.id }}_{{ curso.id }}" 
+                class="tabla_home" style="display:none;" border="1">
+                <thead>
+                    <tr>
+                        <th colspan="10" style="text-align: center;">
+                            <button type="button" onclick="showCursada({{ curso.comision.id }}, {{ curso.comision.tecnicatura.id }})" class="btn btn-secondary">
+                                Volver a Cursadas
+                            </button>
+                        </th>
+                    </tr>
+                    
+                    <th>Curso</th>
+                    <th>Fecha y Hora</th>
+                    <th>Presidente de Mesa</th>
+                    <th>Primer Vocal</th>
+                    <th>Segundo Vocal</th>
+                    <th>Modalidad de Mesa</th>
+                    <th>Condición</th>
+                    <th>Folio</th>
+                    <th>Tomo</th>
+                    <th>Acciones</th>
+                </thead>
+
+                <tbody>
+
+                    {% if curso.examenFinales is defined and curso.examenFinales|length > 0 %}
+                        {% for mesa in curso.examenFinales %}
+                            <tr>
+                                <td>{{ mesa.curso }}</td>
+                                <td>{{ mesa.fecha|date('d/m/Y H:i') }}</td>
+                                <td>{{ mesa.presidente.persona.apellido }}, {{ mesa.presidente.persona.nombre }}</td>
+                                <td>{{ mesa.vocal1.persona.apellido }}, {{ mesa.vocal1.persona.nombre }}</td>
+                                <td>{{ mesa.vocal2.persona.apellido }}, {{ mesa.vocal2.persona.nombre }}</td>
+                                <td>{{ mesa.modalidadMesa }}</td>
+                                <td>{{ mesa.condicion }}</td>
+                                <td>{{ mesa.folio }}</td>
+                                <td>{{ mesa.tomo }}</td>
+                                <td>               
+                                        {% if curso.examenFinales is defined and curso.examenFinales|length > 0 %}
+                                            {# usamos la primera mesa o última creada para el botón #}
+                                            {% set mesaActiva = curso.examenFinales|last %}
+                                            <button class="buttonn" style="color: white !important;" onclick="openModal('{{ path('crear_inscripto_form', {'mesa_id': mesaActiva.id}) }}', 'inscripto')">
+                                            Inscribir alumnos
+                                            </button>
+                                            {% else %}
+                                            <button disabled class="buttonn" style="opacity:0.5; cursor:not-allowed; color: white !important;">
+                                            Inscribir alumnos
+                                            </button>
+                                        {% endif %}
+                                    <button class="buttonn" style="color: white !important; background-color: #28a745;"
+                                     onclick="showInscriptos({{ mesaActiva.id }}, {{ curso.comision.id }}, {{ curso.asignatura.id }}, {{ curso.id }})">
+                                     Ver Inscriptos
+                                   </button>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="10" style="text-align: center;">No hay mesas finales registradas para este curso</td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        {% endfor %}
+        <!-- FIN DE TABLA DE MESAS FINALES -->
+        
+        <!-- TABLA DE INSCRIPTOS -->
+        {% for curso in cursos %}
+            {% if curso.examenFinales is defined and curso.examenFinales|length > 0 %}
+                {% for mesa in curso.examenFinales %}
+                    <table id="tablaInscriptos_{{ mesa.id }}_{{ curso.comision.id }}_{{ curso.asignatura.id }}_{{ curso.id }}"
+                        class="tabla_home tabla_inscriptos" style="display:none;" border="1">
+                        <thead>
+                            <tr>
+                                <th colspan="5" style="text-align:center;">
+                                    <button type="button"
+                                            onclick="showMesasFinales({{ curso.comision.id }}, {{ curso.asignatura.id }}, {{ curso.id }})"
+                                            class="btn btn-secondary">
+                                        Volver a Mesas
+                                    </button>
+                                </th>
+                            </tr>
+                            <tr>
+                                <th colspan="5">Inscriptos en {{ curso.asignatura.nombre }} ({{ mesa.fecha|date('d/m/Y') }})</th>
+                            </tr>
+                            <tr>
+                                <th>Alumno</th>
+                                <th>DNI</th>
+                                <th>Condición</th>
+                                <th>Nota</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if mesa.examenAlumnos is defined and mesa.examenAlumnos|length > 0 %}
+                                {% for inscripto in mesa.examenAlumnos %}
+                                    {% set alumno = inscripto.cursada.alumno %}
+                                    {% if alumno and alumno.persona %}
+                                        <tr>
+                                            <td>{{ alumno.persona.apellido }}, {{ alumno.persona.nombre }}</td>
+                                            <td>{{ alumno.persona.dniPasaporte}}  </td>
+                                            <td>{{ inscripto.condicion }}</td>
+                                            <td>{{ inscripto.nota ?? 'Sin nota' }}</td>
+                                            <td>
+                                                <button class="btn btn-success"
+                                                        onclick="openModal('{{ path('nueva_notafinal_form', {'id': inscripto.id}) }}', 'notaFinal')">
+                                                    Poner Nota
+                                                </butto>
+                                            </td>
+                                        </tr>
+                                    {% endif %}
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="4" style="text-align:center;">No hay alumnos inscriptos en esta mesa</td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                {% endfor %}
+            {% endif %}
+        {% endfor %}
+<!-- FIN TABLA DE INSCRIPTOS -->
+    </div>
+    <!-- Base Modal -->
+    <div id="MesaModal" class="modal" style="display:none;">
+    <div class="modal-content">
+        <span class="close" onclick="closeMesaModal()">&times;</span>
+        <div id="modalMesa" class="submodal"></div>
+    </div>
+</div>
+  
+{% endblock %}
